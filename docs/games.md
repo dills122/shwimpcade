@@ -3,7 +3,7 @@
 Made from `src/data/games.mjs` by `npm run list`. Change that file, not this one.
 
 54 games: 21 on their own and 33 in 6 jams.
-14 play on a phone, 14 play on a phone turned sideways, and 26 are best on a computer.
+14 play on a phone, 15 play on a phone turned sideways, and 25 are best on a computer.
 
 Top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
 
@@ -29,7 +29,7 @@ Public scoreboards: Shwimp’s Midnight Zoomies, Pulse Drive, Shwimp’s Snow Ta
 | [Frostwick: The Longest Night](https://dills122.github.io/frostwick-play/) | A role-playing quest in a snowbound village. Go and see Elder Bryn first. | Adventure | Click or tap to walk, drag to look around | Yes |
 | [May I Be Excused?](https://dills122.github.io/may-i-be-excused/) | Cut yourself free under the supper table, and only while the cutlery is loud. | Adventure | Mouse and Space, or touch | Yes |
 | [Please Hold for the Moon](https://dills122.github.io/please-hold-for-the-moon/) | Work the night switchboard for a city of sleeping people. | Puzzle, Adventure | Click or tap, or 1–5, F and Enter | Sideways |
-| [Sketchy](https://dills122.github.io/sketchy/) | You saw the thief. The police artist draws exactly what you say. | Comedy | Mouse. Number keys and Enter work too | Computer is best |
+| [Sketchy](https://dills122.github.io/sketchy/) | You saw the thief. The police artist draws exactly what you say. | Comedy | Click or tap. Number keys and Enter work too | Sideways |
 | [Emotional Baggage](https://dills122.github.io/emotional-baggage/) | Airport security, but the bags are full of feelings. | Comedy | Click or tap | Yes |
 | [Uninstall Wizard](https://dills122.github.io/uninstall-wizard/) | The uninstall wizard is a real wizard, and he isn’t leaving. | Comedy | Click or tap | Yes |
 | [Take It From the End](https://dills122.github.io/take-it-from-the-end/) | Cast a musical backwards. Whoever’s in your spotlight has to sing. | Comedy | Mouse, finger or arrow keys | Yes |
