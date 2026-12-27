@@ -27,7 +27,7 @@ let place = 0
   </form>
 </div>
 <p id="count" class="text-sm font-bold" role="status">{games.length} games</p>
-<ul id="shelf" class="shelf">
+<ul id="shelf" class="pr-collection shelf">
   {groups.map((group) => (
     <Fragment>
       {group.name && <li class="group" data-group={group.id}><h2>{group.name}</h2></li>}

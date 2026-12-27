@@ -10,7 +10,7 @@ const href = import.meta.env.PROD && origin === Astro.site.origin ? pathname : g
 const phones = { sideways: 'Turn your phone sideways for this one.', no: 'Made for a computer. It may not fit on a phone.' }
 ---
 <section class="player" id="player" aria-label={game.title}>
-  <div class="bar">
+  <div class="pr-window-title bar">
     <h1>{game.title}</h1>
     <div class="tools">
       <button id="full" type="button"><Icon name="full" />Full screen</button>
@@ -96,12 +96,10 @@ const phones = { sideways: 'Turn your phone sideways for this one.', no: 'Made f
 <style>
   .player { border: 3px solid var(--pr-navy); border-radius: 16px; box-shadow: 0 4px var(--pr-navy); overflow: clip; background: #120a26; scroll-margin: .75rem; }
   .bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1.5rem;
-    padding: .55rem 1.1rem; min-height: 3.75rem; color: #2a1346; border-bottom: 3px solid var(--pr-navy);
-    background: linear-gradient(#fff9, #fff0 48%), var(--genre);
+    --pr-finish: var(--shine); --pr-title-bg: var(--genre); --pr-title-ink: #2a1346;
+    padding: .55rem 1.1rem; min-height: 3.75rem; font-size: 1.875rem; border-bottom: 3px solid var(--pr-navy);
   }
-  h1 { font: 700 1.875rem/1.1 var(--pr-display); }
-  .tools { display: flex; align-items: center; gap: .25rem 1.25rem; font-weight: 700; }
+  .tools { display: flex; align-items: center; gap: .25rem 1.25rem; font: 700 1rem/1.5 var(--pr-body); }
   .tools > * { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; cursor: pointer; }
   .tools a { text-decoration: underline; text-underline-offset: 3px; }
   .tools :global(svg) { width: 1.25rem; height: 1.25rem; }
@@ -136,8 +134,7 @@ const phones = { sideways: 'Turn your phone sideways for this one.', no: 'Made f
     .small-only { display: flex; }
   }
   @media (max-width: 45.99rem) {
-    .bar { padding: .6rem .9rem; min-height: 0; }
-    h1 { font-size: 1.625rem; }
+    .bar { padding: .6rem .9rem; min-height: 0; font-size: 1.625rem; }
     .poster { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: .9rem; }
     .words { gap: .9rem; }
     .words .pr-button { width: 100%; }

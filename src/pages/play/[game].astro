@@ -18,7 +18,7 @@ const plays = { yes: 'A computer, tablet or phone', sideways: 'A computer or tab
     <div class:list={['about', game.boards && 'scored']}>
       <section class="pr-window" data-variant="floating" aria-labelledby="how">
         <h2 id="how" class="pr-window-title">How to play</h2>
-        <dl class="facts">
+        <dl class="pr-window-body facts">
           <div><dt>Controls</dt><dd>{game.controls}</dd></div>
           <div><dt>Plays on</dt><dd>{plays[game.phone]}</dd></div>
           {game.warn && <div><dt>Heads up</dt><dd>{game.warn}</dd></div>}
@@ -32,7 +32,7 @@ const plays = { yes: 'A computer, tablet or phone', sideways: 'A computer or tab
         <section class="pr-window" data-variant="floating" aria-labelledby="board">
           <h2 id="board" class="pr-window-title">High scores</h2>
           <script is:inline src={`${base}scores/shwimp-scores.js`} />
-          <div class="board">
+          <div class="pr-window-body grid gap-3">
             {game.boards.length > 1 && (
               <label class="grid gap-1 text-sm font-bold">
                 Scoreboard
@@ -51,20 +51,18 @@ const plays = { yes: 'A computer, tablet or phone', sideways: 'A computer or tab
     </div>
 
     <section class="grid gap-3" aria-labelledby="more">
-      <div class="label"><h2 id="more">Try these next</h2></div>
-      <ul class="shelf">{related(game).map((other) => <li><Tile game={other} /></li>)}</ul>
+      <div class="pr-window-title label"><h2 id="more">Try these next</h2></div>
+      <ul class="pr-collection shelf">{related(game).map((other) => <li><Tile game={other} /></li>)}</ul>
     </section>
   </div>
 </Arcade>
 
 <style>
-  .about { display: grid; gap: 1.5rem; align-items: start; }
-  .facts { display: grid; gap: 1rem 1.5rem; padding: 1rem 1.1rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .about { --pr-pad: 1.1rem; display: grid; gap: 1.5rem; align-items: start; }
+  .facts { display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .facts dt { font: 700 1.0625rem/1.2 var(--pr-display); color: var(--pr-navy); }
   .facts dd { margin-top: .2rem; line-height: 1.4; }
   .facts a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .board { display: grid; gap: .75rem; padding: 1rem 1.1rem 1.1rem; }
-  .board select { width: 100%; }
   score-board {
     --score-font: var(--pr-body); --score-gap: 12px; --score-radius: 12px;
     --score-text: #2a1346; --score-muted: var(--pr-muted); --score-surface: transparent; --score-line: var(--pr-edge); --score-accent: var(--pr-navy);

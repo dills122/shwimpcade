@@ -9,6 +9,7 @@
   --shrimp: #ff8a6b;
   --lemon: #ffdc5e;
   --night: #1c1036;
+  --shine: linear-gradient(#fff9, #fff0 48%);
   --action: #ff9a7d;
   --sports: #7fd0ff;
   --puzzle: #ffdc5e;
@@ -54,7 +55,7 @@ body {
   }
   .find { display: grid; gap: .8rem; width: 17rem; }
   .find form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
-  .find input { min-width: 0; width: 100%; }
+  .find input { width: 100%; }
   .find form button { padding-inline: .7rem; }
   .find form svg { width: 1.35rem; height: 1.35rem; }
   .badge {
@@ -103,7 +104,7 @@ body {
   /* Wait for the whole picture instead of painting it in from the top. */
   .js .picture > img:not([data-whole]) { opacity: 0; }
 
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .8125rem; line-height: 1.2; font-weight: 700; color: var(--pr-muted); }
+  .meta { gap: .3rem .6rem; font-size: .8125rem; line-height: 1.2; font-weight: 700; color: var(--pr-muted); }
   .meta svg { width: 1.05em; height: 1.05em; flex: none; }
   .meta span { display: inline-flex; align-items: center; gap: .28em; }
   .meta .trophy { color: #8a3d00; }
@@ -112,19 +113,16 @@ body {
 
   /* The label strip at the top of each shelf. */
   .label {
-    display: flex; align-items: center; gap: .3rem 1rem; flex-wrap: wrap;
-    padding: .5rem .9rem;
+    --pr-finish: var(--shine); --pr-title-bg: var(--genre, var(--lemon)); --pr-title-ink: #2a1346;
+    justify-content: start; gap: .3rem 1rem; padding: .5rem .9rem; font-size: 1.375rem; line-height: 1.1;
     border: 2px solid var(--pr-navy);
     border-radius: 11px;
-    background: linear-gradient(#fff9, #fff0 48%), var(--genre, var(--lemon));
     box-shadow: 0 3px var(--pr-navy);
-    color: #2a1346;
   }
-  .label h2 { font: 700 1.375rem/1.1 var(--pr-display); }
-  .label a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .label > :not(h2) { font: 700 1rem/1.5 var(--pr-body); }
+  .label a { text-decoration: underline; text-underline-offset: 3px; }
 
-  .shelf { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shelf > li { min-width: 0; }
+  .shelf { gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 46rem) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
 }
 
