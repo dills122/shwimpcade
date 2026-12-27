@@ -123,6 +123,12 @@ for (const jam of jams) Object.assign(jam, finish(jam), { games: games.filter((g
 // Top picks. The first one gets the big window.
 export const picks = ['the-ninth-life', 'midnight-zoomies', 'frost-fair', 'pulse-drive', 'shwimps-fix-it-shop', 'the-great-indoors', 'wide-appeal']
 
+// Other things published under the same account, so that `npm run check` doesn't take them for new games.
+export const notGames = [
+  'shwimpcade', 'tiny-tongues', 'playroom', 'wtls-lab', 'formly-contract', 'sandtable', 'dev-landing', 'corp-marketing', 'trove', 'kyn',
+  'wap-labs', 'collatix', 'footy-data-kit', 'footy-stats', 'reef', 'session-chat', 'MTG-Card-Analyzer', 'Blog'
+]
+
 export const byId = Object.fromEntries(games.map((g) => [g.id, g]))
 export const inGenre = (id) => games.filter((g) => g.genre === id || g.also?.includes(id))
 

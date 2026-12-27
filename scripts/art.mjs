@@ -7,22 +7,38 @@
 import fs from 'node:fs'
 import sharp from 'sharp'
 import { games, jams, byId, picks } from '../src/data/games.mjs'
+import { get, rawFile, fingerprint } from './web.mjs'
 
 const cache = '.art-cache', out = 'public/art'
 if (process.argv.includes('--fresh')) fs.rmSync(cache, { recursive: true, force: true })
 for (const dir of [cache, out, `${out}/large`]) fs.mkdirSync(dir, { recursive: true })
 
-async function source(item, file) {
-  const own = `art-source/${item.id}.webp`
-  if (file === 'shot' || file.endsWith('.svg')) return own
-  const path = `${cache}/${item.repo}__${file.replaceAll('/', '_')}`
+// Which version of each picture is in use, so that `npm run check` can tell when a game changes it.
+const record = 'src/data/art.json'
+const before = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record)) : { files: {}, drawn: {} }
+const used = { files: {}, drawn: {} }
+
+async function download(repo, file) {
+  const path = `${cache}/${repo}__${file.replaceAll('/', '_')}`
   if (!fs.existsSync(path)) {
-    const url = `https://raw.githubusercontent.com/dills122/${item.repo}/HEAD/${file}`
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`${res.status} ${url}`)
+    const res = await get(rawFile(repo, file))
+    if (!res?.ok) throw new Error(`${res?.status ?? 'no answer'} ${rawFile(repo, file)}`)
     fs.writeFileSync(path, Buffer.from(await res.arrayBuffer()))
   }
+  used.files[`${repo}/${file}`] = fingerprint(fs.readFileSync(path))
   return path
+}
+
+async function source(item, file) {
+  const own = `art-source/${item.id}.webp`
+  if (file === 'shot') return own
+  if (!file.endsWith('.svg')) return download(item.repo, file)
+  // Drawn by hand from the SVG. The SVG counts as used only once there's a new drawing of it.
+  const key = `${item.repo}/${file}`
+  used.drawn[item.id] = fingerprint(fs.readFileSync(own))
+  if (used.drawn[item.id] === before.drawn[item.id] && before.files[key]) used.files[key] = before.files[key]
+  else await download(item.repo, file)
+  return own
 }
 
 async function cut(item, art, name, width, ratio, { quality = 80, large = false } = {}) {
@@ -65,5 +81,6 @@ const shwimp = { id: 'shwimp', repo: 'shwimp-valley' }
 await cut(shwimp, ['art/new/cover.png', 0.6, 0.13, 0.26], 'shwimp', 320, 1)
 await sharp(`${out}/shwimp.webp`).resize(64).png().toFile('public/icon.png')
 
+if (!process.exitCode) fs.writeFileSync(record, JSON.stringify(used, null, 1) + '\n')
 fs.writeFileSync('src/data/blur.json', JSON.stringify(blur, null, 1) + '\n')
 console.log(`${Object.keys(blur).length} pictures`)

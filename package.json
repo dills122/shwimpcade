@@ -13,7 +13,8 @@
     "build": "astro build",
     "preview": "astro build && node scripts/preview.mjs",
     "art": "node scripts/art.mjs",
-    "list": "node scripts/list.mjs"
+    "list": "node scripts/list.mjs",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
