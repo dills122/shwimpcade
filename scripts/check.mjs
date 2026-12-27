@@ -1,0 +1,84 @@
+// Is the arcade up to date? Looks for new games, changed pictures and broken links, and prints what needs doing.
+// With --issue it also keeps one GitHub issue saying the same thing, and closes it once all is well.
+// GitHub runs that every week: see .github/workflows/check.yml.
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import { games, jams, notGames } from '../src/data/games.mjs'
+import { get, rawFile, fingerprint } from './web.mjs'
+
+const all = [...games, ...jams]
+const nameOf = (item) => item.title ?? item.name
+
+/** Runs a few at a time and keeps the order. */
+async function each(list, work) {
+  const found = []
+  const queue = [...list.entries()]
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let next; (next = queue.shift());) found[next[0]] = await work(next[1])
+  }))
+  return found.filter(Boolean)
+}
+
+async function newGames() {
+  const known = new Set([...all.map((item) => item.repo), ...notGames])
+  const headers = process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {}
+  const repos = []
+  for (let page = 1, more = true; more; page++) {
+    const res = await get(`https://api.github.com/users/dills122/repos?per_page=100&page=${page}`, { headers })
+    if (!res?.ok) throw new Error(`GitHub wouldn't list the repositories: ${res?.status ?? 'no answer'}`)
+    const some = await res.json()
+    repos.push(...some)
+    more = some.length === 100
+  }
+  return repos
+    .filter((repo) => repo.has_pages && !repo.private && !repo.fork && !repo.archived && !known.has(repo.name))
+    .map((repo) => `[${repo.name}](https://dills122.github.io/${repo.name}/), made on ${repo.created_at.slice(0, 10)}`)
+}
+
+const brokenLinks = () => each([...new Set(all.map((item) => item.url))], async (url) => {
+  const res = await get(url)
+  await res?.body?.cancel()
+  if (res?.ok) return
+  const names = all.filter((item) => item.url === url).map(nameOf).join(', ')
+  return `${names}: ${url} ${res ? `gives a ${res.status} error` : 'didn’t answer'}`
+})
+
+function changedPictures() {
+  const { files } = JSON.parse(fs.readFileSync(new URL('../src/data/art.json', import.meta.url)))
+  const wanted = Map.groupBy(all.filter((item) => item.art !== 'shot'), (item) => `${item.repo}/${item.art[0]}`)
+  return each([...wanted], async ([key, items]) => {
+    const names = items.map(nameOf).join(', '), file = items[0].art[0]
+    const res = await get(rawFile(items[0].repo, file))
+    if (!res?.ok) return `${names}: \`${key}\` ${res ? 'has moved or gone' : 'didn’t answer'}`
+    if (fingerprint(Buffer.from(await res.arrayBuffer())) === files[key]) return
+    if (!file.endsWith('.svg')) return `${names}: \`${key}\``
+    return `${names}: \`${key}\`. This one is drawn by hand, so save a new picture of it as ${items.map((item) => `\`art-source/${item.id}.webp\``).join(', ')} first`
+  })
+}
+
+const [added, broken, pictures] = await Promise.all([newGames(), brokenLinks(), changedPictures()])
+const part = (title, list, help) => (list.length ? `## ${title}\n\n${list.map((line) => `- ${line}`).join('\n')}\n\n${help}\n` : '')
+const report = [
+  part('Broken links', broken, 'If a game has moved, change its `path` in `src/data/games.mjs`.'),
+  part('New games', added, 'To add one, give it an entry in `src/data/games.mjs`, then run `npm run art` and `npm run list`. If it isn’t a game, add its name to `notGames` in the same file.'),
+  part('Changed pictures', pictures, 'Run `npm run art -- --fresh` and look at the new pictures in `public/art/`. A crop may need moving. If a file has moved, change the game’s `art` line first.')
+].filter(Boolean).join('\n')
+
+console.log(report || 'The arcade is up to date.')
+if (process.argv.includes('--issue')) tell(report)
+
+function tell(report) {
+  const title = 'The arcade needs a look'
+  const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' })
+  const body = report && `${report}\nOnce this is fixed and pushed, the issue closes by itself.`
+  const open = JSON.parse(gh('issue', 'list', '--state', 'open', '--author', 'app/github-actions', '--json', 'number,title,body')).find((issue) => issue.title === title)
+  if (!open) return body && gh('issue', 'create', '--title', title, '--body', body)
+  const number = String(open.number)
+  if (!body) return gh('issue', 'close', number, '--comment', 'All fixed. The arcade is up to date.')
+  const old = open.body.replaceAll('\r', '')
+  if (old.trim() === body.trim()) return
+  gh('issue', 'edit', number, '--body', body)
+  // Changing the text tells nobody, so say so when there's something new.
+  const fresh = report.split('\n').filter((line) => line.startsWith('- ') && !old.includes(line))
+  if (fresh.length) gh('issue', 'comment', number, '--body', `New this time:\n\n${fresh.join('\n')}`)
+}

@@ -1,0 +1,36 @@
+name: Is the arcade up to date?
+
+on:
+  schedule:
+    - cron: '23 14 * * 1' # Mondays
+  push:
+    branches: [main]
+    paths: ['src/data/**', 'scripts/check.mjs', 'scripts/web.mjs', '.github/workflows/check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Look for new games, changed pictures and broken links
+        run: node scripts/check.mjs --issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

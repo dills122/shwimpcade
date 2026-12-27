@@ -41,6 +41,18 @@ Scoreboards say “Scores are napping” in both, because the score service only
 - The games aren't copied here. The arcade opens each one from its own address, so an update to a game shows up by itself, usually within ten minutes.
 - What does live here is each game's title, description and picture. Those change only when somebody changes them here.
 
+## Keeping it up to date
+
+```bash
+npm run check
+```
+
+This looks for newly published games that aren't in the arcade, cover art that a game has changed, and broken links, then says what to do about each. GitHub runs it every Monday and after each change to the game list. If it finds something, it opens an issue, and the issue closes by itself once everything is fixed.
+
+It can't spot a new game added inside an existing jam, a game whose rules or controls changed, or a picture taken from a running game (`'shot'`).
+
+GitHub pauses weekly checks after 60 days without a change to the repository. To start them again, open the **Actions** tab, pick the check and turn it back on.
+
 ## Publishing
 
 Every push to `main` builds the site and publishes it to GitHub Pages.
