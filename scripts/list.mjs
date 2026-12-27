@@ -14,7 +14,7 @@ Made from \`src/data/games.mjs\` by \`npm run list\`. Change that file, not this
 ${games.length} games: ${games.filter((g) => !g.jam).length} on their own and ${games.filter((g) => g.jam).length} in ${jams.length} jams.
 ${count('yes')} play on a phone, ${count('sideways')} play on a phone turned sideways, and ${count('no')} are best on a computer.
 
-Suggested top picks: ${picks.map((id) => byId[id].title).join(', ')}.
+Top picks: ${picks.map((id) => byId[id].title).join(', ')}.
 
 Public scoreboards: ${games.filter((g) => g.boards).map((g) => g.title).join(', ')}.
 

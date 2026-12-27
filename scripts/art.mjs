@@ -1,5 +1,6 @@
 // Cut a 4:3 picture for every game and jam out of the artwork in its own repository.
-// Pictures are fetched once into .art-cache/. Run `npm run art` after changing a crop.
+// Pictures are fetched once into .art-cache/. Run `npm run art` after changing a crop,
+// or `npm run art -- --fresh` to fetch them all again.
 //
 // art-source/ holds the few that can't be fetched: pictures taken from a running game
 // ('shot') and the floppy jam's SVG covers, which only a browser draws properly.
@@ -8,6 +9,7 @@ import sharp from 'sharp'
 import { games, jams, byId, picks } from '../src/data/games.mjs'
 
 const cache = '.art-cache', out = 'public/art'
+if (process.argv.includes('--fresh')) fs.rmSync(cache, { recursive: true, force: true })
 for (const dir of [cache, out, `${out}/large`]) fs.mkdirSync(dir, { recursive: true })
 
 async function source(item, file) {

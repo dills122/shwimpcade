@@ -120,7 +120,7 @@ const finish = (item) => {
 export const games = [...solo, ...together].map(finish)
 for (const jam of jams) Object.assign(jam, finish(jam), { games: games.filter((g) => g.jam === jam.id) })
 
-// Suggested top picks. The first one gets the big window.
+// Top picks. The first one gets the big window.
 export const picks = ['the-ninth-life', 'midnight-zoomies', 'frost-fair', 'pulse-drive', 'shwimps-fix-it-shop', 'the-great-indoors', 'wide-appeal']
 
 export const byId = Object.fromEntries(games.map((g) => [g.id, g]))

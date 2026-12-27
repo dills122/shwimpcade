@@ -5,7 +5,7 @@ Made from `src/data/games.mjs` by `npm run list`. Change that file, not this one
 54 games: 21 on their own and 33 in 6 jams.
 14 play on a phone, 14 play on a phone turned sideways, and 26 are best on a computer.
 
-Suggested top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
+Top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
 
 Public scoreboards: Shwimp’s Midnight Zoomies, Pulse Drive, Shwimp’s Snow Taxi, Shwimp’s Midnight Bakery, Shwimp’s Moving Company.
 
