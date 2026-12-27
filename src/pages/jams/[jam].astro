@@ -19,9 +19,9 @@ const others = jams.filter((j) => j !== jam)
       <p class="mt-3"><a class="link" href={jam.url}>Visit the jam’s own site</a></p>
     </div>
   </section>
-  <ul class="shelf" aria-label={`Games from ${jam.name}`}>{jam.games.map((game, i) => <li><Tile {game} eager={i < 8} /></li>)}</ul>
+  <ul class="pr-collection shelf" aria-label={`Games from ${jam.name}`}>{jam.games.map((game, i) => <li><Tile {game} eager={i < 8} /></li>)}</ul>
   <nav class="grid gap-3" aria-labelledby="others">
-    <div class="label"><h2 id="others">More game jams</h2></div>
+    <div class="pr-window-title label"><h2 id="others">More game jams</h2></div>
     <ul class="flex flex-wrap gap-3">{others.map((other) => <li><a class="pr-button" data-tone="paper" href={jamPage(other)}>{other.name}</a></li>)}</ul>
   </nav>
 </Arcade>
