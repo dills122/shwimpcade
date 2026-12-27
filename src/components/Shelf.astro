@@ -1,0 +1,141 @@
+---
+// A page's worth of games, with sorting and a phone filter. The page showing every game also searches.
+import Tile from './Tile.astro'
+import { genres, grouped, groupName } from '../data/games.mjs'
+const { games, title, blurb, search = false } = Astro.props
+const groups = grouped(games)
+const genreNames = (game) => genres.filter((g) => g.id === game.genre || game.also?.includes(g.id)).map((g) => `${g.name} ${g.title}`)
+// Words to search besides the title and the pitch.
+const more = (game) => [...genreNames(game), groupName(game.series ?? game.jam), game.jam && 'jam', game.boards && 'high scores', game.warn].filter(Boolean).join(' ')
+let place = 0
+---
+<div class="top">
+  <div>
+    <h1 class="pr-heading">{title}</h1>
+    <p class="mt-1 font-bold">{blurb}</p>
+  </div>
+  <form id="sorter" class="flex flex-wrap items-end gap-3">
+    <label class="grid gap-1 text-sm font-bold">
+      Sort by
+      <select name="sort" class="pr-input" autocomplete="off">
+        <option value="group">Grouped</option>
+        <option value="new">Newest</option>
+        <option value="name">A to Z</option>
+      </select>
+    </label>
+    <label class="pr-choice"><input type="checkbox" name="phone" autocomplete="off" />Plays on a phone</label>
+  </form>
+</div>
+<p id="count" class="text-sm font-bold" role="status">{games.length} games</p>
+<ul id="shelf" class="shelf">
+  {groups.map((group) => (
+    <Fragment>
+      {group.name && <li class="group" data-group={group.id}><h2>{group.name}</h2></li>}
+      {group.games.map((game) => (
+        <li data-of={group.id} data-place={place++} data-name={game.title.replace(/^The /, '')} data-added={game.added} data-phone={game.phone} data-more={search ? more(game) : undefined}>
+          <Tile {game} eager={place <= 8} />
+        </li>
+      ))}
+    </Fragment>
+  ))}
+</ul>
+<p id="none" class="pr-notice" data-tone="hint" hidden></p>
+
+<script is:inline>
+  // Runs before the first paint, so a sorted, filtered or searched page never shows the default order first.
+  {
+    const form = document.getElementById('sorter'), shelf = document.getElementById('shelf')
+    const finder = document.getElementById('finder')
+    const items = [...shelf.children], tiles = items.filter((li) => li.dataset.of), heads = items.filter((li) => li.dataset.group)
+    const searches = tiles.some((li) => li.dataset.more)
+    const byPlace = (a, b) => a.dataset.place - b.dataset.place
+    const order = {
+      new: (a, b) => b.dataset.added.localeCompare(a.dataset.added) || byPlace(a, b),
+      name: (a, b) => a.dataset.name.localeCompare(b.dataset.name)
+    }
+
+    // "shwimps" finds "Shwimp’s", and "cat" finds "cats" and the other way around.
+    const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f'‘’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    const words = searches && new Map(tiles.map((li) => [li, {
+      title: ' ' + plain(li.querySelector('b').textContent),
+      rest: ' ' + plain(li.querySelector('.pitch').textContent + ' ' + li.dataset.more)
+    }]))
+    // Lower is better. Every word has to be somewhere: in the title, or at the start of any other word.
+    const rank = (li, asked) => asked.reduce((sum, word) => {
+      const { title, rest } = words.get(li)
+      return sum + (title.includes(' ' + word) ? 0 : title.includes(word) ? 1 : rest.includes(' ' + word) ? 2 : Infinity)
+    }, 0)
+
+    const arrange = () => {
+      const sort = form.sort.value, phone = form.phone.checked
+      const text = searches ? finder.q.value.trim() : ''
+      const asked = plain(text).split(' ').filter(Boolean).map((word) => word.replace(/(?<=..)s$/, ''))
+      const ranks = new Map(tiles.map((li) => [li, asked.length ? rank(li, asked) : 0]))
+      const grouped = sort === 'group' && !asked.length
+      for (const li of tiles) li.hidden = ranks.get(li) === Infinity || (phone && li.dataset.phone === 'no')
+      for (const li of heads) li.hidden = !grouped || !tiles.some((t) => t.dataset.of === li.dataset.group && !t.hidden)
+      const by = order[sort] ?? ((a, b) => (ranks.get(a) === ranks.get(b) ? byPlace(a, b) : ranks.get(a) - ranks.get(b)))
+      shelf.append(...(grouped ? items : [...heads, ...tiles.toSorted(by)]))
+      form.sort.options[0].text = asked.length ? 'Best match' : 'Grouped'
+
+      const left = tiles.filter((li) => !li.hidden).length
+      document.getElementById('count').textContent = `${left} ${left === 1 ? 'game' : 'games'}${asked.length ? ` for “${text}”` : ''}`
+      const none = document.getElementById('none')
+      none.hidden = left > 0
+      if (!left) none.textContent = tiles.some((li) => ranks.get(li) < Infinity)
+        ? 'None of these play well on a phone yet. Untick the box to see them all.'
+        : 'No game matches that. Try one word, such as “fish”, “moon” or “taxi”.'
+    }
+    const remember = () => {
+      const query = new URLSearchParams()
+      if (searches && finder.q.value.trim()) query.set('q', finder.q.value.trim())
+      if (form.sort.value !== 'group') query.set('sort', form.sort.value)
+      if (form.phone.checked) query.set('phone', '1')
+      history.replaceState(null, '', query.size ? `?${query}` : location.pathname)
+    }
+
+    const asked = new URLSearchParams(location.search)
+    if (order[asked.get('sort')]) form.sort.value = asked.get('sort')
+    form.phone.checked = asked.get('phone') === '1'
+    if (searches) finder.q.value = asked.get('q') ?? ''
+    if (location.search) arrange()
+    document.documentElement.classList.remove('sorting')
+
+    form.addEventListener('submit', (event) => event.preventDefault())
+    form.addEventListener('change', () => {
+      remember()
+      // Tiles slide to their new spots where the browser can do it.
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return arrange()
+      tiles.forEach((li) => { li.style.viewTransitionName = 'game-' + li.dataset.place })
+      document.startViewTransition(arrange).finished.finally(() => tiles.forEach((li) => { li.style.viewTransitionName = '' }))
+    })
+    // Here the box in the sign finds games as you type.
+    if (searches) {
+      finder.addEventListener('input', () => { remember(); arrange() })
+      finder.addEventListener('submit', (event) => {
+        event.preventDefault()
+        if (matchMedia('(pointer: coarse)').matches) finder.q.blur() // puts the on-screen keyboard away
+      })
+    }
+  }
+</script>
+
+<style>
+  .top {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem;
+    padding: 1.1rem 1.25rem 1.25rem; color: #2a1346;
+    border: 3px solid var(--pr-navy); border-radius: 16px; box-shadow: 0 4px var(--pr-navy);
+    background: linear-gradient(#fff8, #fff0 45%), var(--genre);
+  }
+  .top select { min-width: 9.5rem; }
+  @media (max-width: 45.99rem) {
+    .top { padding: .9rem 1rem 1.1rem; }
+    .top h1 { font-size: 1.75rem; }
+    .top form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; width: 100%; }
+    .top select { min-width: 0; width: 100%; }
+    .top .pr-choice { font-size: .9375rem; padding-inline: .7rem; gap: .5rem; }
+  }
+  .group { grid-column: 1 / -1; }
+  .group:not(:first-child) { margin-top: .75rem; }
+  .group h2 { font: 700 1.375rem/1.2 var(--pr-display); color: var(--pr-navy); border-bottom: 4px solid var(--genre); padding-bottom: .25rem; }
+</style>

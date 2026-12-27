@@ -1,0 +1,11 @@
+---
+import Arcade from '../layouts/Arcade.astro'
+import { base } from '../links.mjs'
+---
+<Arcade title="Out of order · Shwimpcade" description="That page isn’t here.">
+  <section class="grid justify-items-center gap-4 py-10 text-center">
+    <h1 class="pr-heading">Out of order</h1>
+    <p class="text-lg font-bold">There’s nothing at this address. Shwimp may have sat on the plug.</p>
+    <a class="pr-button" href={`${base}games/`}>See all the games</a>
+  </section>
+</Arcade>

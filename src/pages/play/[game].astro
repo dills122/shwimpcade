@@ -1,0 +1,78 @@
+---
+import Arcade from '../../layouts/Arcade.astro'
+import Player from '../../components/Player.astro'
+import Tile from '../../components/Tile.astro'
+import { games, genres, jams, related, groupName } from '../../data/games.mjs'
+import { base, genrePage, jamPage } from '../../links.mjs'
+
+export const getStaticPaths = () => games.map((game) => ({ params: { game: game.id }, props: { game } }))
+const { game } = Astro.props
+const jam = jams.find((j) => j.id === game.jam)
+const shelves = genres.filter((g) => g.id === game.genre || game.also?.includes(g.id))
+const plays = { yes: 'A computer, tablet or phone', sideways: 'A computer or tablet, or a phone turned sideways', no: 'A computer' }
+---
+<Arcade title={`${game.title} · Shwimpcade`} description={`${game.pitch} Free to play in your browser.`} section={game.genre} art={`large/${game.id}`}>
+  <div class="grid gap-6" style={`--genre:var(--${game.genre})`}>
+    <Player {game} />
+
+    <div class:list={['about', game.boards && 'scored']}>
+      <section class="pr-window" data-variant="floating" aria-labelledby="how">
+        <h2 id="how" class="pr-window-title">How to play</h2>
+        <dl class="facts">
+          <div><dt>Controls</dt><dd>{game.controls}</dd></div>
+          <div><dt>Plays on</dt><dd>{plays[game.phone]}</dd></div>
+          {game.warn && <div><dt>Heads up</dt><dd>{game.warn}</dd></div>}
+          {jam && <div><dt>Made for</dt><dd><a href={jamPage(jam)}>{jam.name}</a></dd></div>}
+          {game.series && <div><dt>Part of</dt><dd>{groupName(game.series)}</dd></div>}
+          <div><dt>Shelves</dt><dd>{shelves.map((g, i) => <>{i > 0 && ', '}<a href={genrePage(g)}>{g.name}</a></>)}</dd></div>
+        </dl>
+      </section>
+
+      {game.boards && (
+        <section class="pr-window" data-variant="floating" aria-labelledby="board">
+          <h2 id="board" class="pr-window-title">High scores</h2>
+          <script is:inline src={`${base}scores/shwimp-scores.js`} />
+          <div class="board">
+            {game.boards.length > 1 && (
+              <label class="grid gap-1 text-sm font-bold">
+                Scoreboard
+                <select id="which" class="pr-input" autocomplete="off">{game.boards.map(([id, name]) => <option value={id}>{name}</option>)}</select>
+              </label>
+            )}
+            <score-board id="scores" class:list={{ many: game.boards.length > 1 }} game={game.id} board={game.boards[0][0]} period="all" rows="5" />
+          </div>
+          {game.boards.length > 1 && (
+            <script is:inline>
+              document.getElementById('which').onchange = (event) => document.getElementById('scores').setAttribute('board', event.target.value)
+            </script>
+          )}
+        </section>
+      )}
+    </div>
+
+    <section class="grid gap-3" aria-labelledby="more">
+      <div class="label"><h2 id="more">Try these next</h2></div>
+      <ul class="shelf">{related(game).map((other) => <li><Tile game={other} /></li>)}</ul>
+    </section>
+  </div>
+</Arcade>
+
+<style>
+  .about { display: grid; gap: 1.5rem; align-items: start; }
+  .facts { display: grid; gap: 1rem 1.5rem; padding: 1rem 1.1rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .facts dt { font: 700 1.0625rem/1.2 var(--pr-display); color: var(--pr-navy); }
+  .facts dd { margin-top: .2rem; line-height: 1.4; }
+  .facts a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .board { display: grid; gap: .75rem; padding: 1rem 1.1rem 1.1rem; }
+  .board select { width: 100%; }
+  score-board {
+    --score-font: var(--pr-body); --score-gap: 12px; --score-radius: 12px;
+    --score-text: #2a1346; --score-muted: var(--pr-muted); --score-surface: transparent; --score-line: var(--pr-edge); --score-accent: var(--pr-navy);
+  }
+  /* The menu above already names the board. */
+  .many::part(title) { display: none; }
+  @media (min-width: 46rem) {
+    .scored { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .scored .facts { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -4,7 +4,7 @@ import Tile from '../components/Tile.astro'
 import Picture from '../components/Picture.astro'
 import Meta from '../components/Meta.astro'
 import { games, genres, jams, picks, byId, inGenre } from '../data/games.mjs'
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+import { base, playPage, jamPage, genrePage } from '../links.mjs'
 const [top, ...others] = picks.map((id) => byId[id])
 
 // Four games for each shelf, skipping any already shown higher up the page.
@@ -26,7 +26,7 @@ const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
 
   <section aria-labelledby="picks" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
     <h2 id="picks" class="sr-only">Top picks</h2>
-    <a href={top.url} class="hero group">
+    <a href={playPage(top)} class="hero group">
       <Picture name="hero" eager width={1400} height={788} />
       <div class="words">
         <span class="pr-ribbon -rotate-2">Top pick</span>
@@ -40,7 +40,7 @@ const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
       <ol class="picks grid flex-1 max-lg:sm:grid-cols-2">
         {others.map((game) => (
           <li>
-            <a href={game.url} class="pick">
+            <a href={playPage(game)} class="pick">
               <Picture name={game.id} eager />
               <span class="min-w-0"><b>{game.title}</b><small>{genres.find((g) => g.id === game.genre).name}</small></span>
             </a>
@@ -57,7 +57,7 @@ const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
     </div>
     <ul class="five">
       {scored.map((game) => (
-        <li><a href={game.url} class="score"><Picture name={game.id} /><b>{game.title.replace('Shwimp’s ', '')}</b></a></li>
+        <li><a href={playPage(game)} class="score"><Picture name={game.id} /><b>{game.title.replace('Shwimp’s ', '')}</b></a></li>
       ))}
     </ul>
   </section>
@@ -66,11 +66,13 @@ const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
     <section aria-labelledby={`shelf-${genre.id}`} class="grid gap-3" style={`--genre:var(--${genre.id})`}>
       <div class="label">
         <h2 id={`shelf-${genre.id}`}>{genre.title}</h2>
-        <a class="ml-auto" href={`${base}${genre.id}/`} aria-label={`See all ${total}: ${genre.title}`}>See all {total}</a>
+        <a class="ml-auto" href={genrePage(genre)} aria-label={`See all ${total}: ${genre.title}`}>See all {total}</a>
       </div>
       <ul class="shelf">{list.map((game) => <li><Tile {game} /></li>)}</ul>
     </section>
   ))}
+
+  <p class="text-center"><a class="pr-button" href={`${base}games/`}>See all {games.length} games</a></p>
 
   <section aria-labelledby="jams" class="grid gap-3">
     <div class="label">
@@ -80,7 +82,7 @@ const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
     <ul class="shelf jams">
       {jams.map((jam) => (
         <li>
-          <a class="pr-tile game" href={jam.url}>
+          <a class="pr-tile game" href={jamPage(jam)}>
             <Picture name={`jam-${jam.id}`} />
             <b>{jam.name}</b>
             <span class="text-sm leading-snug">{jam.theme}</span>
