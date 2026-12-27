@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro'
+const { game } = Astro.props
+const plays = { yes: 'Plays on a phone', sideways: 'Phone, sideways', no: 'Best on a computer' }
+---
+<small class="meta">
+  <span><Icon name={game.phone} />{plays[game.phone]}</span>
+  {game.boards && <span class="trophy"><Icon name="trophy" />High scores</span>}
+  {game.warn && <span class="trophy"><Icon name="warn" />Scary</span>}
+</small>

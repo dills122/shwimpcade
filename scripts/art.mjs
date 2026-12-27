@@ -1,0 +1,62 @@
+// Cut a 4:3 picture for every game and jam out of the artwork in its own repository.
+// Pictures are fetched once into .art-cache/. Run `npm run art` after changing a crop.
+//
+// art-source/ holds the few that can't be fetched: pictures taken from a running game
+// ('shot') and the floppy jam's SVG covers, which only a browser draws properly.
+import fs from 'node:fs'
+import sharp from 'sharp'
+import { games, jams, byId, picks } from '../src/data/games.mjs'
+
+const cache = '.art-cache', out = 'public/art'
+for (const dir of [cache, out]) fs.mkdirSync(dir, { recursive: true })
+
+async function source(item, file) {
+  const own = `art-source/${item.id}.webp`
+  if (file === 'shot' || file.endsWith('.svg')) return own
+  const path = `${cache}/${item.repo}__${file.replaceAll('/', '_')}`
+  if (!fs.existsSync(path)) {
+    const url = `https://raw.githubusercontent.com/dills122/${item.repo}/HEAD/${file}`
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`${res.status} ${url}`)
+    fs.writeFileSync(path, Buffer.from(await res.arrayBuffer()))
+  }
+  return path
+}
+
+async function cut(item, art, name, width, ratio, quality = 80) {
+  const [file, x, y, w] = art === 'shot' ? ['shot', 0, 0, 1] : art
+  const image = sharp(await source(item, file))
+  const size = await image.metadata()
+  const crop = { left: Math.round(x * size.width), top: Math.round(y * size.height), width: Math.round(w * size.width) }
+  crop.width = Math.min(crop.width, size.width - crop.left)
+  crop.height = Math.min(Math.round(crop.width / ratio), size.height - crop.top)
+  const wanted = crop.width / ratio
+  if (wanted - crop.height > 4) console.warn(`${name}: crop is ${Math.round(wanted - crop.height)}px too short, trimming the sides`)
+  const cutout = image.extract(crop).resize(width, Math.round(width / ratio), { fit: 'cover' })
+  await cutout.clone().webp({ quality }).toFile(`${out}/${name}.webp`)
+  const tiny = await cutout.clone().resize(12, Math.round(12 / ratio)).webp({ quality: 40 }).toBuffer()
+  return `data:image/webp;base64,${tiny.toString('base64')}`
+}
+
+// A tiny blurred copy of each picture shows until the real one arrives.
+const blur = {}
+for (const item of [...games, ...jams]) {
+  const name = item.games ? `jam-${item.id}` : item.id
+  try {
+    blur[name] = await cut(item.games ? { ...item, id: name } : item, item.art, name, 560, 4 / 3)
+  } catch (error) {
+    console.error(`${name}: ${error.message}`)
+    process.exitCode = 1
+  }
+}
+
+const top = byId[picks[0]]
+blur.hero = await cut(top, top.hero, 'hero', 1400, 16 / 9, 82)
+
+// Shwimp, with the shrimp on her head, for the sign and the tab icon.
+const shwimp = { id: 'shwimp', repo: 'shwimp-valley' }
+await cut(shwimp, ['art/new/cover.png', 0.6, 0.13, 0.26], 'shwimp', 320, 1)
+await sharp(`${out}/shwimp.webp`).resize(64).png().toFile('public/icon.png')
+
+fs.writeFileSync('src/data/blur.json', JSON.stringify(blur, null, 1) + '\n')
+console.log(`${Object.keys(blur).length} pictures`)

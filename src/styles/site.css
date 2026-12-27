@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "playroom-theme";
+@import "playroom-theme/collection.css";
+
+/* Playroom's `arcade` palette, warmed up to the color of a shrimp. Each genre has a cabinet color. */
+[data-playroom] {
+  --pr-gold: #ffb14d;
+  --pr-container-width: 68rem;
+  --shrimp: #ff8a6b;
+  --lemon: #ffdc5e;
+  --night: #1c1036;
+  --action: #ff9a7d;
+  --sports: #7fd0ff;
+  --puzzle: #ffdc5e;
+  --adventure: #8fe08f;
+  --comedy: #ffaad6;
+  --strategy: #7de8d6;
+  --school: #cdb4ff;
+}
+
+html { scrollbar-gutter: stable; background: #1c1036; }
+
+/* Arcade carpet. */
+body {
+  min-height: 100dvh;
+  background: var(--night) url("./carpet.svg") 0 0 / 260px;
+}
+
+@layer components {
+  .cabinet {
+    background: var(--pr-canvas);
+    border: 4px solid var(--pr-navy);
+    border-radius: 18px;
+    box-shadow: 0 0 0 3px #a87be0, 0 14px 40px #0009;
+    overflow: clip;
+  }
+
+  /* The lit sign. Bulbs run along the top and bottom edges. */
+  .sign {
+    position: relative;
+    color: white;
+    background:
+      radial-gradient(circle, var(--lemon) 0 2.5px, #ffdc5e55 3px 5px, transparent 6px) 0 1px / 20px 13px repeat-x,
+      radial-gradient(circle, var(--lemon) 0 2.5px, #ffdc5e55 3px 5px, transparent 6px) 0 calc(100% - 1px) / 20px 13px repeat-x,
+      repeating-conic-gradient(from 4deg at 12% 60%, #6d3fa3 0 8deg, #5b3191 8deg 16deg);
+  }
+  .sign .logo {
+    font-size: clamp(2.3rem, 8.4vw, 4.6rem);
+    letter-spacing: -.02em;
+    --pr-brown: #2a1346;
+    -webkit-text-stroke-width: .09em;
+  }
+  .badge {
+    border: 4px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--pr-navy), 0 6px 0 3px #0004;
+  }
+
+  /* Genre tabs, each in its cabinet color. The current one joins the page below. */
+  .pr-nav.tabs { --pr-nav-active: var(--pr-canvas); --pr-nav-ink: #2a1346; background: var(--pr-navy); gap: 4px; padding: 8px 8px 0; flex-wrap: nowrap; }
+  .tabs > a {
+    --tab: var(--lemon);
+    border: 0;
+    border-radius: 9px 9px 0 0;
+    background: linear-gradient(#fff9, #fff0 46%), var(--tab);
+    color: #2a1346;
+    font: 700 1rem/1.1 var(--pr-display);
+    min-height: 2.75rem;
+    padding: .35rem .4rem;
+    box-shadow: inset 0 -5px 6px -4px #2a134659;
+  }
+  .tabs > a:hover:not([aria-current]) { background: linear-gradient(#fffc, #fff3 46%), var(--tab); color: #2a1346; }
+  .tabs > a[aria-current] { box-shadow: inset 0 6px var(--tab); }
+  .tabs > a:focus-visible { outline: 3px solid #2a1346; outline-offset: -5px; }
+
+  /* Game tiles. */
+  .game {
+    position: relative;
+    height: 100%;
+    gap: .35rem;
+    padding: .5rem .5rem .6rem;
+    border-color: var(--pr-edge);
+    box-shadow: 0 3px color-mix(in srgb, var(--pr-edge) 60%, transparent);
+    transition: translate 120ms, border-color 120ms;
+  }
+  .game > .picture { aspect-ratio: 4 / 3; border-radius: 8px; border: 2px solid var(--pr-navy); }
+  .game b { font: 700 1.0625rem/1.15 var(--pr-display); color: var(--pr-navy); }
+  .game .meta { margin-top: auto; padding-top: .15rem; }
+  .game:is(:hover, :focus-visible) { border-color: var(--pr-blue); }
+  .game:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .game:hover { translate: 0 -2px; } }
+
+  /* A tiny blurred copy sits behind each picture, so nothing pops in from blank. */
+  .picture { display: block; position: relative; overflow: hidden; background: var(--pr-sky) var(--blur) center / cover; }
+  .picture > img { width: 100%; height: 100%; object-fit: cover; }
+  /* Wait for the whole picture instead of painting it in from the top. */
+  .js .picture > img:not([data-whole]) { opacity: 0; }
+
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .8125rem; line-height: 1.2; font-weight: 700; color: var(--pr-muted); }
+  .meta svg { width: 1.05em; height: 1.05em; flex: none; }
+  .meta span { display: inline-flex; align-items: center; gap: .28em; }
+  .meta .trophy { color: #8a3d00; }
+
+  .sorting :is(#sorter, #count, #shelf) { visibility: hidden; }
+
+  /* The label strip at the top of each shelf. */
+  .label {
+    display: flex; align-items: center; gap: .3rem 1rem; flex-wrap: wrap;
+    padding: .5rem .9rem;
+    border: 2px solid var(--pr-navy);
+    border-radius: 11px;
+    background: linear-gradient(#fff9, #fff0 48%), var(--genre, var(--lemon));
+    box-shadow: 0 3px var(--pr-navy);
+    color: #2a1346;
+  }
+  .label h2 { font: 700 1.375rem/1.1 var(--pr-display); }
+  .label a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  .shelf { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf > li { min-width: 0; }
+  @media (min-width: 46rem) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+}
+
+@media (max-width: 45.99rem) {
+  .cabinet { border-radius: 0; border-inline: 0; box-shadow: none; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 6px 0; }
+  .tabs > a { font-size: .9375rem; min-height: 2.75rem; }
+  .tabs > a:nth-child(-n + 4) { border-radius: 9px; }
+  .game { padding: .4rem .4rem .55rem; }
+  .game b { font-size: 1rem; }
+}
+
+/* Changing page holds the old one until the new one is ready, then swaps in one step with no fade.
+   Sorting uses the same feature to slide tiles to their new places. */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
