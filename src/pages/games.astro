@@ -1,0 +1,10 @@
+---
+import Arcade from '../layouts/Arcade.astro'
+import Shelf from '../components/Shelf.astro'
+import { games } from '../data/games.mjs'
+---
+<Arcade title="All games · Shwimpcade" description={`All ${games.length} free browser games in the arcade. Search, sort, or see which ones play on a phone.`}>
+  <section class="grid gap-4" style="--genre:var(--lemon)">
+    <Shelf {games} title="All games" blurb="Every cabinet in the place. None of them take quarters." search />
+  </section>
+</Arcade>

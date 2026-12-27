@@ -1,98 +1,14 @@
 ---
 import Arcade from '../layouts/Arcade.astro'
-import Tile from '../components/Tile.astro'
-import { genres, inGenre, grouped } from '../data/games.mjs'
+import Shelf from '../components/Shelf.astro'
+import { genres, inGenre } from '../data/games.mjs'
 
 export const getStaticPaths = () => genres.map((genre) => ({ params: { genre: genre.id }, props: { genre } }))
 const { genre } = Astro.props
-const groups = grouped(inGenre(genre.id))
-const total = inGenre(genre.id).length
-let place = 0
+const games = inGenre(genre.id)
 ---
-<Arcade title={`${genre.title} · Shwimpcade`} description={`${genre.blurb} ${total} free games to play in your browser.`} page={genre.id}>
+<Arcade title={`${genre.title} · Shwimpcade`} description={`${genre.blurb} ${games.length} free games to play in your browser.`} page={genre.id}>
   <section class="grid gap-4" style={`--genre:var(--${genre.id})`}>
-    <div class="top">
-      <div>
-        <h1 class="pr-heading">{genre.title}</h1>
-        <p class="mt-1 font-bold">{genre.blurb}</p>
-      </div>
-      <form id="sorter" class="flex flex-wrap items-end gap-3">
-        <label class="grid gap-1 text-sm font-bold">
-          Sort by
-          <select name="sort" class="pr-input" autocomplete="off">
-            <option value="group">Grouped</option>
-            <option value="new">Newest</option>
-            <option value="name">A to Z</option>
-          </select>
-        </label>
-        <label class="pr-choice"><input type="checkbox" name="phone" autocomplete="off" />Plays on a phone</label>
-      </form>
-    </div>
-    <p id="count" class="text-sm font-bold" role="status">{total} games</p>
-    <ul id="shelf" class="shelf">
-      {groups.map((group) => (
-        <Fragment>
-          {group.name && <li class="group" data-group={group.id}><h2>{group.name}</h2></li>}
-          {group.games.map((game) => (
-            <li data-of={group.id} data-place={place++} data-name={game.title.replace(/^The /, '')} data-added={game.added} data-phone={game.phone}>
-              <Tile {game} eager={place <= 8} />
-            </li>
-          ))}
-        </Fragment>
-      ))}
-    </ul>
-    <p id="none" class="pr-notice" data-tone="hint" hidden>None of these play well on a phone yet. Untick the box to see them all.</p>
+    <Shelf {games} title={genre.title} blurb={genre.blurb} />
   </section>
 </Arcade>
-
-<script is:inline>
-  // Runs before the first paint, so a sorted or filtered page never shows the default order first.
-  {
-    const form = document.getElementById('sorter'), shelf = document.getElementById('shelf')
-    const items = [...shelf.children], tiles = items.filter((li) => li.dataset.of), heads = items.filter((li) => li.dataset.group)
-    const order = {
-      new: (a, b) => b.dataset.added.localeCompare(a.dataset.added) || a.dataset.place - b.dataset.place,
-      name: (a, b) => a.dataset.name.localeCompare(b.dataset.name)
-    }
-    const arrange = () => {
-      const sort = form.sort.value, phone = form.phone.checked
-      for (const li of tiles) li.hidden = phone && li.dataset.phone === 'no'
-      for (const li of heads) li.hidden = sort !== 'group' || !tiles.some((t) => t.dataset.of === li.dataset.group && !t.hidden)
-      shelf.append(...(order[sort] ? [...heads, ...tiles.toSorted(order[sort])] : items))
-      const left = tiles.filter((li) => !li.hidden).length
-      document.getElementById('count').textContent = left === 1 ? '1 game' : `${left} games`
-      document.getElementById('none').hidden = left > 0
-    }
-    const asked = new URLSearchParams(location.search)
-    if (order[asked.get('sort')]) form.sort.value = asked.get('sort')
-    form.phone.checked = asked.get('phone') === '1'
-    if (location.search) arrange()
-    document.documentElement.classList.remove('sorting')
-
-    form.addEventListener('submit', (event) => event.preventDefault())
-    form.addEventListener('change', () => {
-      const query = new URLSearchParams()
-      if (form.sort.value !== 'group') query.set('sort', form.sort.value)
-      if (form.phone.checked) query.set('phone', '1')
-      history.replaceState(null, '', query.size ? `?${query}` : location.pathname)
-      // Tiles slide to their new spots where the browser can do it.
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return arrange()
-      tiles.forEach((li) => { li.style.viewTransitionName = 'game-' + li.dataset.place })
-      document.startViewTransition(arrange).finished.finally(() => tiles.forEach((li) => { li.style.viewTransitionName = '' }))
-    })
-  }
-</script>
-
-<style>
-  .top {
-    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem;
-    padding: 1.1rem 1.25rem 1.25rem; color: #2a1346;
-    border: 3px solid var(--pr-navy); border-radius: 16px; box-shadow: 0 4px var(--pr-navy);
-    background: linear-gradient(#fff8, #fff0 45%), var(--genre);
-  }
-  .top select { min-width: 9.5rem; }
-  @media (max-width: 45.99rem) { .top { padding: .9rem 1rem 1.1rem; } .top h1 { font-size: 1.75rem; } }
-  .group { grid-column: 1 / -1; }
-  .group:not(:first-child) { margin-top: .75rem; }
-  .group h2 { font: 700 1.375rem/1.2 var(--pr-display); color: var(--pr-navy); border-bottom: 4px solid var(--genre); padding-bottom: .25rem; }
-</style>

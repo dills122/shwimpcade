@@ -38,6 +38,7 @@ body {
   /* The lit sign. Bulbs run along the top and bottom edges. */
   .sign {
     position: relative;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem;
     color: white;
     background:
       radial-gradient(circle, var(--lemon) 0 2.5px, #ffdc5e55 3px 5px, transparent 6px) 0 1px / 20px 13px repeat-x,
@@ -46,10 +47,16 @@ body {
   }
   .sign .logo {
     font-size: clamp(2.3rem, 8.4vw, 4.6rem);
+    white-space: nowrap;
     letter-spacing: -.02em;
     --pr-brown: #2a1346;
     -webkit-text-stroke-width: .09em;
   }
+  .find { display: grid; gap: .8rem; width: 17rem; }
+  .find form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+  .find input { min-width: 0; width: 100%; }
+  .find form button { padding-inline: .7rem; }
+  .find form svg { width: 1.35rem; height: 1.35rem; }
   .badge {
     border: 4px solid white;
     border-radius: 50%;
@@ -121,8 +128,16 @@ body {
   @media (min-width: 46rem) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
 }
 
+@media (min-width: 46rem) and (max-width: 62rem) {
+  .sign .logo { font-size: 7.4vw; }
+  .sign .badge { width: 5.5rem; }
+  .find { width: 14rem; }
+}
+
 @media (max-width: 45.99rem) {
   .cabinet { border-radius: 0; border-inline: 0; box-shadow: none; }
+  .sign { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; }
+  .find { grid-column: 1 / -1; width: auto; }
   .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 6px 0; }
   .tabs > a { font-size: .9375rem; min-height: 2.75rem; }
   .tabs > a:nth-child(-n + 4) { border-radius: 9px; }
@@ -131,8 +146,7 @@ body {
 }
 
 /* Changing page holds the old one until the new one is ready, then swaps in one step with no fade.
-   Sorting uses the same feature to slide tiles to their new places. */
-@view-transition { navigation: auto; }
+   Sorting uses the same feature to slide tiles to their new places. Arcade.astro turns it on. */
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }

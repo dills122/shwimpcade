@@ -8,7 +8,7 @@ import sharp from 'sharp'
 import { games, jams, byId, picks } from '../src/data/games.mjs'
 
 const cache = '.art-cache', out = 'public/art'
-for (const dir of [cache, out]) fs.mkdirSync(dir, { recursive: true })
+for (const dir of [cache, out, `${out}/large`]) fs.mkdirSync(dir, { recursive: true })
 
 async function source(item, file) {
   const own = `art-source/${item.id}.webp`
@@ -23,7 +23,7 @@ async function source(item, file) {
   return path
 }
 
-async function cut(item, art, name, width, ratio, quality = 80) {
+async function cut(item, art, name, width, ratio, { quality = 80, large = false } = {}) {
   const [file, x, y, w] = art === 'shot' ? ['shot', 0, 0, 1] : art
   const image = sharp(await source(item, file))
   const size = await image.metadata()
@@ -34,6 +34,11 @@ async function cut(item, art, name, width, ratio, quality = 80) {
   if (wanted - crop.height > 4) console.warn(`${name}: crop is ${Math.round(wanted - crop.height)}px too short, trimming the sides`)
   const cutout = image.extract(crop).resize(width, Math.round(width / ratio), { fit: 'cover' })
   await cutout.clone().webp({ quality }).toFile(`${out}/${name}.webp`)
+  // The game's own page shows its picture bigger, as far as the artwork allows.
+  if (large) {
+    const big = Math.max(width, Math.min(1040, crop.width))
+    await image.clone().resize(big, Math.round(big / ratio), { fit: 'cover' }).webp({ quality: 76 }).toFile(`${out}/large/${name}.webp`)
+  }
   const tiny = await cutout.clone().resize(12, Math.round(12 / ratio)).webp({ quality: 40 }).toBuffer()
   return `data:image/webp;base64,${tiny.toString('base64')}`
 }
@@ -43,7 +48,7 @@ const blur = {}
 for (const item of [...games, ...jams]) {
   const name = item.games ? `jam-${item.id}` : item.id
   try {
-    blur[name] = await cut(item.games ? { ...item, id: name } : item, item.art, name, 560, 4 / 3)
+    blur[name] = await cut(item.games ? { ...item, id: name } : item, item.art, name, 560, 4 / 3, { large: !item.games })
   } catch (error) {
     console.error(`${name}: ${error.message}`)
     process.exitCode = 1
@@ -51,7 +56,7 @@ for (const item of [...games, ...jams]) {
 }
 
 const top = byId[picks[0]]
-blur.hero = await cut(top, top.hero, 'hero', 1400, 16 / 9, 82)
+blur.hero = await cut(top, top.hero, 'hero', 1400, 16 / 9, { quality: 82 })
 
 // Shwimp, with the shrimp on her head, for the sign and the tab icon.
 const shwimp = { id: 'shwimp', repo: 'shwimp-valley' }
