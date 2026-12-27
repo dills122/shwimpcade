@@ -1,0 +1,52 @@
+---
+import '../styles/site.css'
+import fredoka from '../../node_modules/playroom-theme/fonts/fredoka-700.woff2?url'
+import nunito from '../../node_modules/playroom-theme/fonts/nunito-400.woff2?url'
+import nunitoBold from '../../node_modules/playroom-theme/fonts/nunito-700.woff2?url'
+import { genres, games } from '../data/games.mjs'
+const { title, description, page } = Astro.props
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const tabs = [{ id: 'home', name: 'Home', href: base }, ...genres.map((g) => ({ ...g, href: `${base}${g.id}/` }))]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1c1036" />
+    {/* Draw nothing until the whole page has arrived. Browsers without this hide a sorted list until it's sorted. */}
+    <link rel="expect" href="#page-end" blocking="render" />
+    <script is:inline>document.documentElement.classList.add('js', ...(location.search ? ['sorting'] : []))</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={`${base}icon.png`} />
+    {[fredoka, nunito, nunitoBold].map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin {href} />)}
+    {/* Browsers that can will get a page ready when its tab is hovered or touched. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { href_matches: `${base}*` }, eagerness: 'moderate' }] })} />
+  </head>
+  <body data-playroom="arcade" data-surface="glossy" data-shape="rounded">
+    <div class="pr-container cabinet sm:my-6">
+      <header class="sign flex items-center gap-4 px-4 py-6 sm:gap-6 sm:px-7 sm:py-7">
+        <img class="badge w-18 sm:w-28" src={`${base}art/shwimp.webp`} alt="" width="320" height="320" decoding="sync" />
+        <div class="min-w-0">
+          <a href={base} class="pr-display logo block" aria-label="Shwimpcade home"><span class="text-(--shrimp)">Shwimp</span><span class="text-(--lemon)">cade</span></a>
+          <p class="mt-2 text-sm font-bold sm:text-base">{games.length} free games. Run by a cat.</p>
+        </div>
+        <button id="random" type="button" class="pr-button ml-auto rotate-3 max-md:hidden">Pick one for me</button>
+      </header>
+      <nav class="pr-nav tabs" aria-label="Games by genre">
+        {tabs.map((t) => <a href={t.href} style={`--tab:${t.id === 'home' ? '#ffffff' : `var(--${t.id})`}`} aria-current={t.id === page ? 'page' : undefined}>{t.name}</a>)}
+      </nav>
+      <main class="grid gap-6 p-3 sm:gap-8 sm:p-6">
+        <slot />
+      </main>
+      <footer class="border-t-2 border-pr-edge px-6 py-5 text-center text-sm">
+        <p>Every game is free and runs in your browser. Made by <a class="font-bold underline" href="https://github.com/dills122">dills122</a> with <a class="font-bold underline" href="https://dills122.github.io/playroom/">Playroom</a>.</p>
+      </footer>
+    </div>
+    <div id="page-end" hidden></div>
+    <script is:inline define:vars={{ urls: games.map((g) => g.url) }}>
+      document.getElementById('random').onclick = () => { location.href = urls[Math.floor(Math.random() * urls.length)] }
+    </script>
+  </body>
+</html>

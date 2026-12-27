@@ -1,0 +1,11 @@
+---
+import Picture from './Picture.astro'
+import Meta from './Meta.astro'
+const { game, eager = false, pitch = true } = Astro.props
+---
+<a class="pr-tile game" href={game.url}>
+  <Picture name={game.id} {eager} />
+  <b>{game.title}</b>
+  {pitch && <span class="text-sm leading-snug max-sm:text-[.8125rem]">{game.pitch}</span>}
+  <Meta {game} />
+</a>
