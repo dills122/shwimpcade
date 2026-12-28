@@ -1,0 +1,27 @@
+---
+// A room as you see it from the hallway: its picture on the wall, what the Lady thinks of it, and what's in it.
+import Picture from './Picture.astro'
+import { rooms } from '../data/games.mjs'
+import { base, roomPage } from '../links.mjs'
+const { room, eager = false } = Astro.props
+const place = rooms.indexOf(room)
+// The walls get darker as the night goes on, and the pictures stop hanging straight.
+const tilt = [0, 0, 0, 1, -2][place]
+---
+<div class="floor"></div>
+<section class="room view" id={room.id} data-room={room.id} data-at={room.at} data-side={place % 2 ? 'right' : 'left'} aria-labelledby={`room-${room.id}`} style={`--dim:${(place * 0.1 + 0.06).toFixed(2)};--tilt:${tilt}deg`}>
+  <div class="pr-window-title label"><b>{room.time}</b><p>{room.room}</p></div>
+  <a class="pr-frame" href={roomPage(room)} tabindex="-1" aria-hidden="true"><Picture name={room.id} file={`large/${room.id}`} width={1040} height={780} {eager} /></a>
+  <div class="words">
+    <h2 class="pr-heading" id={`room-${room.id}`}>{room.title}</h2>
+    <div class="pr-character"><img src={`${base}lady/badge.webp`} alt="The Lady says" width="72" height="72" loading="lazy" /><p class="pr-speech">{room.says}</p></div>
+    <p class="has">
+      <b>In it:</b>
+      {room.scares.map((it) => <span class="pr-chip" data-tone="danger">{it}</span>)}
+      {room.has.map((it) => <span class="pr-chip">{it}</span>)}
+      {room.softer && <span class="pr-chip">Softer scares if you ask</span>}
+      {room.age && <span class="pr-chip" data-tone="age">Best for {room.age}</span>}
+    </p>
+    <a class="pr-button" href={roomPage(room)} aria-label={`Go in: ${room.title}`}>Go in</a>
+  </div>
+</section>

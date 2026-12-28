@@ -1,0 +1,46 @@
+---
+// What both sides of the arcade share: the page's head, the cabinet, and where everything goes in it.
+import '../styles/site.css'
+import fredoka from 'playroom-theme/fonts/fredoka-700.woff2?url'
+import nunito from 'playroom-theme/fonts/nunito-400.woff2?url'
+import nunitoBold from 'playroom-theme/fonts/nunito-700.woff2?url'
+import { base } from '../links.mjs'
+// address: where the page lives. ready: which pages a browser may get ready early. look: attributes for the body.
+const { title, description, address, siteName, art, icon, color, ready, look } = Astro.props
+const picture = new URL(`${base}art/${art}.webp`, Astro.site).href
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={color} />
+    {/* Draw nothing until the whole page has arrived. Browsers without this hide a sorted list until it's sorted. */}
+    <link rel="expect" href="#page-end" blocking="render" />
+    <slot name="first" />
+    {/* Kept out of the stylesheets: Chrome gives up on the page change if a sheet without this rule arrives first. */}
+    <style is:inline>@view-transition { navigation: auto; }</style>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={picture} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href={`${base}${icon}`} />
+    {[fredoka, nunito, nunitoBold].map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin {href} />)}
+    {/* Browsers that can will get a page ready when its tab is hovered or touched. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: ready, eagerness: 'moderate' }] })} />
+  </head>
+  <body {...look}>
+    <slot name="over" />
+    <div class="pr-container cabinet sm:my-6">
+      <slot />
+    </div>
+    <slot name="after" />
+    <div id="page-end" hidden></div>
+  </body>
+</html>

@@ -6,7 +6,7 @@
 // ('shot') and the floppy jam's SVG covers, which only a browser draws properly.
 import fs from 'node:fs'
 import sharp from 'sharp'
-import { games, jams, byId, picks } from '../src/data/games.mjs'
+import { everyGame, jams, byId, picks } from '../src/data/games.mjs'
 import { get, rawFile, fingerprint } from './web.mjs'
 
 const cache = '.art-cache', out = 'public/art'
@@ -63,7 +63,7 @@ async function cut(item, art, name, width, ratio, { quality = 80, large = false 
 
 // A tiny blurred copy of each picture shows until the real one arrives.
 const blur = {}
-for (const item of [...games, ...jams]) {
+for (const item of [...everyGame, ...jams]) {
   const name = item.games ? `jam-${item.id}` : item.id
   try {
     blur[name] = await cut(item.games ? { ...item, id: name } : item, item.art, name, 560, 4 / 3, { large: !item.games })
@@ -76,10 +76,18 @@ for (const item of [...games, ...jams]) {
 const top = byId[picks[0]]
 blur.hero = await cut(top, top.hero, 'hero', 1400, 16 / 9, { quality: 82 })
 
+// The Lady's front page, for when somebody shares a link to it.
+await cut({ id: 'ladys-hour' }, 'shot', 'ladys-hour', 1200, 1200 / 630)
+
 // Shwimp, with the shrimp on her head, for the sign and the tab icon.
 const shwimp = { id: 'shwimp', repo: 'shwimp-valley' }
 await cut(shwimp, ['art/new/cover.png', 0.6, 0.13, 0.26], 'shwimp', 320, 1)
 await sharp(`${out}/shwimp.webp`).resize(64).png().toFile('public/icon.png')
+
+// The Lady, from her drawing, for her own sign and tab icon.
+const lady = await sharp('public/lady/lady.svg', { density: 60 }).extract({ left: 208, top: 33, width: 942, height: 942 }).resize(320).toBuffer()
+await sharp(lady).webp({ quality: 84 }).toFile('public/lady/badge.webp')
+await sharp(lady).resize(64).png().toFile('public/lady/icon.png')
 
 if (!process.exitCode) fs.writeFileSync(record, JSON.stringify(used, null, 1) + '\n')
 fs.writeFileSync('src/data/blur.json', JSON.stringify(blur, null, 1) + '\n')

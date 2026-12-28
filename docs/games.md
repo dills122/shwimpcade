@@ -2,8 +2,8 @@
 
 Made from `src/data/games.mjs` by `npm run list`. Change that file, not this one.
 
-54 games: 21 on their own and 33 in 6 jams.
-14 play on a phone, 15 play on a phone turned sideways, and 25 are best on a computer.
+53 games: 20 on their own and 33 in 6 jams.
+13 play on a phone, 15 play on a phone turned sideways, and 25 are best on a computer.
 
 Top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
 
@@ -27,13 +27,24 @@ Public scoreboards: Shwimp’s Midnight Zoomies, Pulse Drive, Shwimp’s Snow Ta
 | [The Great Indoors](https://dills122.github.io/the-great-indoors/) | Go fishing in Granddad’s wallpaper. Something in there is biting. | Adventure | Click or tap, then hold and release to reel | Sideways |
 | [Wrenlight](https://dills122.github.io/wrenlight/) | They caught the king of all birds, and the sun forgot to rise. Take a quill. | Adventure | WASD or arrows, Shift to dash, mouse to steer the wren | Computer is best |
 | [Frostwick: The Longest Night](https://dills122.github.io/frostwick-play/) | A role-playing quest in a snowbound village. Go and see Elder Bryn first. | Adventure | Click or tap to walk, drag to look around | Yes |
-| [May I Be Excused?](https://dills122.github.io/may-i-be-excused/) | Cut yourself free under the supper table, and only while the cutlery is loud. | Adventure | Mouse and Space, or touch | Yes |
 | [Please Hold for the Moon](https://dills122.github.io/please-hold-for-the-moon/) | Work the night switchboard for a city of sleeping people. | Puzzle, Adventure | Click or tap, or 1–5, F and Enter | Sideways |
 | [Sketchy](https://dills122.github.io/sketchy/) | You saw the thief. The police artist draws exactly what you say. | Comedy | Click or tap. Number keys and Enter work too | Sideways |
 | [Emotional Baggage](https://dills122.github.io/emotional-baggage/) | Airport security, but the bags are full of feelings. | Comedy | Click or tap | Yes |
 | [Uninstall Wizard](https://dills122.github.io/uninstall-wizard/) | The uninstall wizard is a real wizard, and he isn’t leaving. | Comedy | Click or tap | Yes |
 | [Take It From the End](https://dills122.github.io/take-it-from-the-end/) | Cast a musical backwards. Whoever’s in your spotlight has to sing. | Comedy | Mouse, finger or arrow keys | Yes |
 | [Violet Computer Lab](https://dills122.github.io/successmaker-computer-lab/) | It’s January 2004. Ms. Reed left four jobs, and the arcade is one click away. | School | Mouse and keyboard | Computer is best |
+
+## The Lady's Hour
+
+The scary side of the arcade, from the least scary to the most. Some of these are on both sides.
+
+| Time | Game | Room | What's in it | Best for |
+| --- | --- | --- | --- | --- |
+| 12:05 | [The Great Indoors](https://dills122.github.io/the-great-indoors/) | The parlor | Strange fish, Odd visitors | Older kids |
+| 12:15 | [Nothing There](https://dills122.github.io/nothing-there/) | The front hall | Friendly ghosts | Older kids |
+| 12:25 | [Please Hold for the Moon](https://dills122.github.io/please-hold-for-the-moon/) | The telephone room | Odd callers, Loose teeth, Somebody with no face | Older kids |
+| 12:45 | [There, There](https://dills122.github.io/there-there/) | The upstairs hallway | Jump scares, Screaming, Darkness, Crying | 12 and up |
+| 12:55 | [May I Be Excused?](https://dills122.github.io/may-i-be-excused/) | The dining room | Jump scares, Flashing light, Body horror, Being tied up, Darkness | 13 and up |
 
 ## One More Turn
 

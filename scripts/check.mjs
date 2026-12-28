@@ -3,10 +3,10 @@
 // GitHub runs that every week: see .github/workflows/check.yml.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import { games, jams, notGames } from '../src/data/games.mjs'
+import { everyGame, jams, notGames } from '../src/data/games.mjs'
 import { get, rawFile, fingerprint } from './web.mjs'
 
-const all = [...games, ...jams]
+const all = [...everyGame, ...jams]
 const nameOf = (item) => item.title ?? item.name
 
 /** Runs a few at a time and keeps the order. */

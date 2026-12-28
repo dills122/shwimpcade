@@ -1,0 +1,43 @@
+---
+import LadysHour from '../../layouts/LadysHour.astro'
+import Player from '../../components/Player.astro'
+import Room from '../../components/Room.astro'
+import Bed from '../../components/Bed.astro'
+import Dial from '../../components/Dial.astro'
+import { rooms, games, playsOn } from '../../data/games.mjs'
+import { base, ladysOrigin, playPage } from '../../links.mjs'
+
+export const getStaticPaths = () => rooms.map((room) => ({ params: { room: room.id }, props: { room } }))
+const { room } = Astro.props
+const next = rooms[rooms.indexOf(room) + 1]
+// A game on both sides of the arcade has its main address downstairs.
+const address = games.some((game) => game.id === room.id) ? new URL(playPage(room), Astro.site).href : undefined
+const inIt = new Intl.ListFormat('en').format([...room.scares, ...room.has].map((it) => it[0].toLowerCase() + it.slice(1)))
+---
+<LadysHour title={`${room.title} · The Lady’s Hour`} description={`${room.pitch} In it: ${inIt}.`} at={`${room.id}/`} page={room.id} art={`large/${room.id}`} {address}>
+  <section class="room inside" data-room={room.id} aria-label={room.room}>
+    <div class="pr-window-title label"><b>{room.time}</b><p>{room.room}</p></div>
+    <Player game={room} from={ladysOrigin} warn={room.scares.length ? `In it: ${inIt}. Best for ${room.age}.` : undefined} softer={room.softer} />
+    <div class="beside">
+      <div class="pr-character"><img src={`${base}lady/badge.webp`} alt="The Lady says" width="72" height="72" /><p class="pr-speech">{room.says}</p></div>
+      <section class="pr-window" data-variant="floating" aria-labelledby="how">
+        <h2 id="how" class="pr-window-title">Before you go in</h2>
+        <dl class="pr-window-body facts">
+          <div><dt>Controls</dt><dd>{room.controls}</dd></div>
+          <div><dt>Plays on</dt><dd>{playsOn[room.phone]}</dd></div>
+          <div><dt>What’s in it</dt><dd>{inIt[0].toUpperCase() + inIt.slice(1)}</dd></div>
+          {room.age && <div><dt>Best for</dt><dd>{room.age}</dd></div>}
+          {room.softer && <div><dt>Too much?</dt><dd>{room.softer}</dd></div>}
+        </dl>
+      </section>
+    </div>
+  </section>
+  {next ? <Room room={next} /> : <Bed />}
+  <div class="pocket" slot="after" style={`--m:${room.at}`}><Dial every={3} /></div>
+</LadysHour>
+
+<style>
+  .facts { display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .facts dt { font: 700 1.0625rem/1.2 var(--pr-display); color: var(--pr-navy); }
+  .facts dd { margin-top: .2rem; line-height: 1.4; }
+</style>

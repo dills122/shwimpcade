@@ -1,6 +1,6 @@
 # Shwimpcade
 
-An arcade of 54 free browser games, many of them starring a cat named Shwimp.
+An arcade of 53 free browser games, many of them starring a cat named Shwimp. After dark, the other cat takes over: turn the lights off at the bottom of the front page to find [The Lady’s Hour](#the-ladys-hour), with five scary games for older kids.
 
 **[Play at dills122.github.io/shwimpcade](https://dills122.github.io/shwimpcade/)**
 
@@ -27,6 +27,7 @@ Scoreboards say “Scores are napping” in both, because the score service only
 | Update the scoreboard component | Copy `dist/shwimp-scores.js` from [shwimp-scores](https://github.com/dills122/shwimp-scores) into `public/scores/` |
 | Change a picture's crop | Edit the game's `art` line, then run `npm run art` |
 | Fetch a game's picture again after it changed | Run `npm run art -- --fresh` |
+| Change what’s in The Lady’s Hour | Edit `rooms` in `src/data/games.mjs`. A game that should only be there goes in `late`, in the same file |
 | Change the address | Edit `site` and `base` in `astro.config.mjs` |
 
 `npm run build` writes the finished site to `dist/`. It's plain files, so any web host will do.
@@ -40,6 +41,25 @@ Scoreboards say “Scores are napping” in both, because the score service only
 - The site and the games share one address, so saves and player names carry over between them.
 - The games aren't copied here. The arcade opens each one from its own address, so an update to a game shows up by itself, usually within ten minutes.
 - What does live here is each game's title, description and picture. Those change only when somebody changes them here.
+
+## The Lady’s Hour
+
+Catherine, the Lady, runs the late side. It’s the same arcade with the same Playroom parts, and shares its frame, pictures and player, so a fix to one side reaches both.
+
+- Each game is a room in her house. The later the time on the door, the scarier the game. That order comes from playing them, so play a game before giving it a time.
+- The way in is a lamp under the footer of the front page. It asks whether you’re sure every time, and so does a direct link to any of her pages. The answer is kept in that browser tab until it closes or the lights go back on. Nobody is asked how old they are.
+- Jump scares, flashing and anything else a parent would want to know about are listed on each room, before the game starts.
+- Her styles are in `src/styles/lady.css`, her layout is `src/layouts/LadysHour.astro`, and `src/components/Lights.astro` does the crossing over.
+
+### Giving her an address of her own
+
+Her side can move to something like `lady.example.com` later. The two sides only find each other through `src/links.mjs`, and neither relies on the other’s saved data.
+
+1. Set `ladysHome` in `src/links.mjs` to the new address, ending in a slash.
+2. Point the new address at the same built site, with its front door at `ladys-hour/`. Pictures and styles keep the paths they have now.
+3. If one of her games ever has a scoreboard, the score service has to be told about the new address first.
+
+Browsers keep saves separately for each address, so games played inside her pages would start fresh after a move. GitHub Pages gives a repository one address, so step 2 needs a host that can serve two.
 
 ## Keeping it up to date
 

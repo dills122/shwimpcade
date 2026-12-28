@@ -17,7 +17,9 @@ It must not become a recolored copy of the daytime side, ask anybody's age, coll
 - **Look:** "her house". Each game is a room with its own wallpaper and color, stacked with floors between them, and the rooms get darker on the way down.
 - **Playroom first.** Hand-drawn parts are only the Lady, her chair, the wallpapers and the eyes in the dark.
 
-## Proposed, and not objected to so far
+- **Room to move.** Her side should be able to have its own subdomain later without being rebuilt.
+
+## Proposed, and not objected to
 
 - It lives inside Shwimpcade at `/shwimpcade/ladys-hour/`, so saves and scores keep working.
 - The way in is a lamp under the footer of the front page. It asks "are you sure" every time.
@@ -61,6 +63,14 @@ Anybody who opens one of her pages without having said **Stay up** gets the same
 `src/data/games.mjs` stays the one place to edit. It gains the games that are only on her side, and a list of rooms: game, time, room name, colors, the Lady's line, what is in it, and where its softer option is. `npm run art`, `npm run list` and `npm run check` cover her games too.
 
 The time on each room is its place in the order of scariness, from five past midnight to five to one. The order and the notes come from playing the games, not from their descriptions.
+
+The two that are properly frightening also say what age they suit, *There, There* 12 and up and *May I Be Excused?* 13 and up.
+
+### An address of her own, later
+
+- Her address is one line in `src/links.mjs`, and every link between the sides goes through it.
+- The answer to "are you sure" is handed over in the address (`#stay-up`), and so is coming back (`#lights-on`). A subdomain can't read what the main address has saved, so nothing depends on that.
+- One build serves both addresses, with her front door at `ladys-hour/`. This was tested with two separate addresses on one computer.
 
 ### Phones
 

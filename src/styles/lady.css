@@ -1,0 +1,142 @@
+/* The Lady's side. It keeps the arcade's parts from site.css and changes who is paying for the lights. */
+@import "playroom-theme/direction.css";
+@import "playroom-theme/scene.css";
+@import "playroom-theme/activities.css";
+@import "playroom-theme/art.css";
+
+/* Playroom's `midnight` palette, moved into her house. */
+[data-playroom].lady {
+  color-scheme: dark;
+  --pr-canvas: #123f2f; --pr-paper: #0e3326; --pr-cream: #1b5541; --pr-edge: #b98a3e;
+  --pr-ink: #fbf5e6; --pr-muted: #c2dccb; --pr-navy: #d9a94f; --pr-blue: #7c1f29;
+  --pr-gold: #f3c969; --pr-brown: #2a1509; --pr-focus: #aef7c0; --pr-on-secondary: #fbf5e6;
+  --pr-on-bright: #221006; --pr-link-ink: #f3c969; --pr-shade-color: #c96f1f; --pr-focus-gap: #0e3326;
+  --outline: #1a0a08;
+}
+
+/* Every room has a color for its tab and label, and its own walls. */
+[data-room="midnight"] { --tab: #6b5a34; --wall: #17503a; --paper: url("./walls/nothing-there.svg"); }
+[data-room="nothing-there"] { --tab: #28724f; --wall: #17503a; --paper: url("./walls/nothing-there.svg"); }
+[data-room="the-great-indoors"] { --tab: #1a7280; --wall: #0f5560; --paper: url("./walls/the-great-indoors.svg"); }
+[data-room="please-hold-for-the-moon"] { --tab: #665fa6; --wall: #33304f; --paper: url("./walls/please-hold-for-the-moon.svg"); }
+[data-room="there-there"] { --tab: #7f5f22; --wall: #4d3a18; --paper: url("./walls/there-there.svg"); }
+[data-room="may-i-be-excused"] { --tab: #8c2f2b; --wall: #111a15; --paper: url("./walls/may-i-be-excused.svg"); }
+
+/* site.css sets the page and its phone sizes outside any layer, so these are too. */
+
+/* The arcade's own carpet, in the dark. */
+html:has(> .lady):not(.dark) { background: #070310; }
+body.lady { background: linear-gradient(#070310e0, #070310e0), var(--night) url("./carpet.svg") 0 0 / 260px; }
+.lady .cabinet { border-color: var(--outline); box-shadow: 0 0 0 3px var(--pr-navy), 0 14px 40px #000c; }
+.lady :is(b, strong) { font-weight: 700; }
+
+/* The same sign with the bulbs off, except one that won't go out. */
+.lady .sign {
+  background:
+    radial-gradient(circle, #fff2b8 0 3px, #ffdc5e88 4px 7px, transparent 13px) calc(100% - 91px) -6px / 27px 27px no-repeat,
+    radial-gradient(circle, #0007 0 2.5px, #ffffff1c 3px 4px, transparent 5px) 0 1px / 20px 13px repeat-x,
+    radial-gradient(circle, #0007 0 2.5px, #ffffff1c 3px 4px, transparent 5px) 0 calc(100% - 1px) / 20px 13px repeat-x,
+    repeating-linear-gradient(90deg, #4005, transparent 3%, #4006 6%),
+    repeating-conic-gradient(from 4deg at 12% 60%, #7c1f29 0 8deg, #651722 8deg 16deg);
+}
+.lady .sign .logo { --pr-brown: var(--outline); }
+.lady .badge { background: var(--pr-cream); border-color: var(--pr-navy); box-shadow: 0 0 0 3px var(--outline), 0 6px 0 3px #0004; }
+
+.lady .pr-nav.tabs { background: var(--outline); }
+.lady .tabs > a, .lady .tabs > a:hover:not([aria-current]) {
+  color: #fff8ea; background: linear-gradient(#fff3, #fff0 46%), var(--tab); box-shadow: inset 0 -6px 8px -4px #0008; text-shadow: 0 1px 2px #0009;
+}
+.lady .tabs > a:hover:not([aria-current]) { background: linear-gradient(#fff5, #fff1 46%), var(--tab); }
+.lady .tabs > a[aria-current] { background: var(--wall, var(--pr-canvas)); box-shadow: inset 0 6px var(--tab); }
+.lady .tabs > a:focus-visible { outline-color: white; }
+.lady footer { background: var(--pr-paper); }
+
+/* A house with the front taken off: rooms, with a floor between them. */
+.lady main { display: grid; grid-template-columns: minmax(0, 1fr); }
+.room { background: linear-gradient(#0000, rgb(0 0 0 / var(--dim, 0))), var(--paper) 50% 0, var(--wall); }
+.floor { height: 1.6rem; border-block: 4px solid var(--outline); background: linear-gradient(#fff2, #fff0 4px), repeating-linear-gradient(90deg, #0004 0 3px, #0000 3px 11rem), #3a1c12; }
+.lady .label {
+  --shine: linear-gradient(#fff4, #fff0 48%); --pr-title-bg: var(--tab); --pr-title-ink: #fff8ea;
+  border-color: var(--outline); box-shadow: 0 3px var(--outline); text-shadow: 0 1px 2px #0009;
+}
+.lady .label > b { font: inherit; }
+.lady .pr-speech { --pr-navy: var(--pr-edge); font-size: 1.125rem; line-height: 1.4; }
+
+/* Her chair, and what she says from it. */
+.parlor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); min-height: 31rem; overflow: clip; }
+.hello { align-self: center; padding: 2rem 0 2rem 2.2rem; display: grid; gap: 1.4rem; justify-items: start; }
+.hello .pr-speech { font-size: 1.375rem; padding: 1.1rem 1.4rem; max-width: 27rem; border-width: 3px; }
+.hello .pr-speech::before { width: 1.3rem; height: 1.3rem; left: 100%; transform: translate(-46%, -50%) rotate(135deg); }
+.seat { align-self: end; justify-self: center; height: 30rem; width: 100%; display: grid; place-items: end center; }
+.seat > svg { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+/* A room seen from the front page. */
+.view { padding: 1.6rem; display: grid; gap: 1.4rem 2rem; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; }
+.view > .label { grid-column: 1 / -1; }
+.view[data-side="right"] > .pr-frame { order: 1; }
+.view > .pr-frame {
+  --pr-corners: 6px; --pr-frame-edge: 14px solid; --pr-frame-shadow: 0 0 0 3px var(--outline), inset 0 0 0 3px var(--outline), 0 14px 22px #000a;
+  border-color: #f0ca74 #b8842f #8f6120 #dca94c; rotate: var(--tilt, 0deg);
+}
+.view .picture { aspect-ratio: 4 / 3; }
+.view > .words { display: grid; gap: 1rem; justify-items: start; }
+.view .pr-heading { font-size: clamp(2rem, 4vw, 2.75rem); color: var(--pr-ink); text-shadow: 0 3px 0 #0006; }
+.view .pr-heading a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.view .words > .pr-button { font-size: 1.375rem; padding-inline: 1.7em; }
+.lady .pr-character { --pr-portrait: 4.5rem; flex-wrap: nowrap; align-items: center; gap: 1.1rem; }
+.lady .pr-character > img { border-radius: 50%; border: 3px solid var(--pr-navy); background: var(--pr-cream); }
+
+.has { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.has .pr-chip { background: var(--pr-paper); color: var(--pr-ink); border: 2px solid var(--pr-edge); }
+.has .pr-chip[data-tone="age"] { background: var(--pr-gold); color: var(--pr-on-bright); border-color: var(--pr-gold); }
+.has .pr-chip[data-tone="danger"] { color: #ffc9c4; border-color: #e2746c; }
+
+/* A room once you're in it. */
+.inside {
+  --genre: var(--tab); --bar-ink: #fff8ea; --screen: #0b0706; --screen-glow: #3a2418; --screen-edge: var(--pr-edge);
+  padding: 1.6rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem;
+}
+.inside .player { --pr-navy: var(--outline); --shine: linear-gradient(#fff4, #fff0 48%); box-shadow: 0 0 0 3px var(--pr-edge), 0 8px 22px #000a; }
+.inside .player .note { color: var(--pr-gold); }
+.beside { display: grid; gap: 1.4rem 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; }
+.beside > .pr-window { --pr-pad: 1.1rem; }
+
+/* The end of the night. */
+.bed { background: var(--pr-paper); padding: 2rem 2.2rem; display: grid; gap: .6rem 2.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: start; }
+.bed .pr-heading { text-wrap: balance; }
+
+/* The time, in the margin where there is one. */
+.pr-dial {
+  --pr-dial-edge: var(--pr-navy); position: relative; border-style: solid; color: #221006; font: 700 1rem/1 var(--pr-display);
+  background: radial-gradient(circle at 40% 35%, #fff9ea, #e9dbb9 75%, #c9b388); box-shadow: 0 0 0 4px var(--outline), 0 8px 14px #0007;
+}
+.pr-dial > b { position: absolute; left: calc(50% + 38% * var(--sx)); top: calc(50% + 38% * var(--sy)); translate: -50% -50%; }
+.pr-dial > .pr-dial-hand { --pr-pivot: 50% 100%; position: absolute; left: 50%; bottom: 50%; width: 3.6%; margin-left: -1.8%; height: 31%; border-radius: 99px 99px 0 0; background: #221006; }
+.pr-dial > .pr-dial-hand.short { height: 21%; width: 5.4%; margin-left: -2.7%; }
+.pr-dial::after { content: ""; position: absolute; inset: 46%; border-radius: 50%; background: #221006; }
+.pocket { position: fixed; z-index: 3; bottom: 1.5rem; left: calc(50% + 34rem + (50vw - 34rem - 4.6rem) / 2); transition: opacity 300ms; }
+.pocket.early { opacity: 0; }
+.pocket .pr-dial { width: 4.6rem; border-width: 4px; font-size: .625rem; }
+@media (max-width: 78rem) { .pocket { display: none; } }
+
+@media (min-width: 46rem) and (max-width: 62rem) {
+  .lady .sign .logo { font-size: 6vw; }
+  .lady .find { width: 12rem; }
+}
+@media (max-width: 45.99rem) {
+  .lady .sign .logo { font-size: clamp(1.9rem, 9.4vw, 4.2rem); white-space: normal; line-height: .95; }
+  .lady .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lady .tabs > a:nth-child(4) { border-radius: 9px 9px 0 0; }
+  .parlor, .view, .beside, .bed { grid-template-columns: minmax(0, 1fr); }
+  .parlor { min-height: 0; }
+  .hello { padding: 1.2rem 1rem 0; justify-items: center; gap: 1rem; }
+  .hello .pr-button { order: 1; }
+  .hello .pr-speech { font-size: 1.2rem; }
+  .hello .pr-speech::before { left: 50%; top: 100%; transform: translate(-50%, -46%) rotate(225deg); }
+  .seat { height: 19rem; }
+  .view, .inside { padding: 1rem; gap: 1.1rem; }
+  .view[data-side="right"] > .pr-frame { order: 0; }
+  .view .words > .pr-button { width: 100%; }
+  .lady .pr-character { --pr-portrait: 3.6rem; }
+  .bed { padding: 1.4rem 1rem; }
+}

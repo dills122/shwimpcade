@@ -6,7 +6,7 @@ const { games, title, blurb, search = false } = Astro.props
 const groups = grouped(games)
 const genreNames = (game) => genres.filter((g) => g.id === game.genre || game.also?.includes(g.id)).map((g) => `${g.name} ${g.title}`)
 // Words to search besides the title and the pitch.
-const more = (game) => [...genreNames(game), groupName(game.series ?? game.jam), game.jam && 'jam', game.boards && 'high scores', game.warn].filter(Boolean).join(' ')
+const more = (game) => [...genreNames(game), groupName(game.series ?? game.jam), game.jam && 'jam', game.boards && 'high scores'].filter(Boolean).join(' ')
 let place = 0
 ---
 <div class="top">
