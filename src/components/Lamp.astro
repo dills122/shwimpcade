@@ -1,0 +1,20 @@
+---
+// The way to the Lady's side. Lights.astro does the rest.
+import 'playroom-theme/activities.css'
+import { ladysHome } from '../links.mjs'
+---
+<div class="nightcap">
+  <p>Older, and hard to scare?</p>
+  <a class="lamp" id="lamp" href={ladysHome}><span class="pr-button pr-light-pad" aria-hidden="true"></span>Turn the lights off</a>
+</div>
+
+<style>
+  .nightcap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1.4rem; padding: 1rem 1.5rem 1.2rem; background: var(--night); color: white; font-weight: 700; }
+  .lamp { display: inline-flex; align-items: center; gap: .9rem; min-height: 3.25rem; font: 700 1.25rem/1.2 var(--pr-display); text-decoration: underline; text-underline-offset: 4px; }
+  .lamp:focus-visible { outline: 3px solid var(--lemon); outline-offset: 6px; border-radius: 6px; }
+  .lamp .pr-light-pad {
+    --pr-light-size: 2.75rem; height: 2.75rem; padding: 0;
+    background: radial-gradient(circle at 40% 30%, white, var(--lemon) 70%); box-shadow: 0 0 18px 6px color-mix(in srgb, var(--lemon), transparent 45%);
+  }
+  :global(.dark) .lamp .pr-light-pad { background: radial-gradient(circle at 40% 30%, #6d6390, #2f2452 70%); box-shadow: none; }
+</style>

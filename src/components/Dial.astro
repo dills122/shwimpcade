@@ -1,0 +1,10 @@
+---
+// A clock face, some minutes past midnight: set --m on it or on anything around it.
+const { every = 1, label } = Astro.props
+const hours = Array.from({ length: 12 }, (_, i) => i + 1).filter((n) => n % every === 0)
+---
+<div class="pr-dial" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {hours.map((n) => <b style={`--sx:${Math.sin(n * Math.PI / 6).toFixed(3)};--sy:${(-Math.cos(n * Math.PI / 6)).toFixed(3)}`}>{n}</b>)}
+  <i class="pr-dial-hand short" style="--pr-dial-turn:calc(var(--m, 0) * .5deg)"></i>
+  <i class="pr-dial-hand" style="--pr-dial-turn:calc(var(--m, 0) * 6deg)"></i>
+</div>

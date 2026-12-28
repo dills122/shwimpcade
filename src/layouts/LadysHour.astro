@@ -1,0 +1,53 @@
+---
+// The Lady's side of the arcade: the same cabinet and sign, with the lights off and the other cat in charge.
+import Frame from './Frame.astro'
+import '../styles/lady.css'
+import Lights from '../components/Lights.astro'
+import { rooms } from '../data/games.mjs'
+import { base, downstairs, ladysHome, roomPage } from '../links.mjs'
+// at: this page's part of her address. page: the tab for this page. address: the page's main address, if that's elsewhere.
+const { title, description, at = '', page, art = 'ladys-hour', address = new URL(ladysHome + at, Astro.site).href } = Astro.props
+const tabs = [{ id: 'midnight', tab: 'Midnight', href: ladysHome }, ...rooms.map((r) => ({ ...r, href: roomPage(r) }))]
+---
+<Frame
+  {title} {description} {art} {address} siteName="The Lady’s Hour" icon="lady/icon.png" color="#070310"
+  ready={{ href_matches: `${new URL(ladysHome, Astro.site).pathname}*` }}
+  look={{ 'data-playroom': 'midnight', 'data-surface': 'glossy', 'data-shape': 'rounded', class: 'lady' }}
+>
+  {/* Somebody who came through the lamp has said yes, and the address says so. Anybody else is asked first.
+      The answer is handed over in the address because another address can't see what this one remembers. */}
+  <script is:inline slot="first">
+    {
+      const page = document.documentElement
+      page.classList.add('js')
+      let yes = location.hash === '#stay-up'
+      if (yes) page.classList.add('dark')
+      try {
+        if (yes) sessionStorage.setItem('ladys-hour', 'yes')
+        yes ||= sessionStorage.getItem('ladys-hour') === 'yes'
+      } catch {
+        // Nothing can be remembered here, so every page asks.
+      }
+      if (!yes) page.classList.add('dark', 'asking')
+    }
+  </script>
+  <Lights slot="over" />
+  <header class="sign px-4 py-6 sm:px-7 sm:py-7">
+    <img class="badge w-18 sm:w-28" src={`${base}lady/badge.webp`} alt="" width="320" height="320" decoding="sync" />
+    <div class="min-w-0">
+      <a href={ladysHome} class="pr-display logo block" aria-label="The Lady’s Hour home"><span class="text-(--pr-ink)">The Lady’s</span> <span class="text-(--pr-gold)">Hour</span></a>
+      <p class="mt-2 text-sm font-bold sm:text-base">{rooms.length} scary games. Run by the other cat.</p>
+    </div>
+    <div class="find"><a class="pr-button" href={downstairs(base)} data-lights-on>Turn the lights on</a></div>
+  </header>
+  <nav class="pr-nav tabs" aria-label="Rooms">
+    {tabs.map((t) => <a href={t.href} data-room={t.id} aria-current={t.id === page ? 'page' : undefined}>{t.tab}</a>)}
+  </nav>
+  <main>
+    <slot />
+  </main>
+  <footer class="border-t-2 border-pr-edge px-6 py-5 text-center text-sm">
+    <p>In the same building as <a class="font-bold underline" href={downstairs(base)} data-lights-on>Shwimpcade</a>. Made by <a class="font-bold underline" href="https://github.com/dills122">dills122</a> with <a class="font-bold underline" href="https://dills122.github.io/playroom/">Playroom</a>.</p>
+  </footer>
+  <slot name="after" slot="after" />
+</Frame>

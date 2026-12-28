@@ -1,72 +1,47 @@
 ---
-import '../styles/site.css'
-import fredoka from 'playroom-theme/fonts/fredoka-700.woff2?url'
-import nunito from 'playroom-theme/fonts/nunito-400.woff2?url'
-import nunitoBold from 'playroom-theme/fonts/nunito-700.woff2?url'
+import Frame from './Frame.astro'
 import Icon from '../components/Icon.astro'
 import { genres, games } from '../data/games.mjs'
-import { base, genrePage } from '../links.mjs'
+import { base, genrePage, ladysHome } from '../links.mjs'
 // page: the tab for this page. section: the tab this page belongs under.
 const { title, description, page, section, art = 'hero' } = Astro.props
-const here = new URL(Astro.url.pathname, Astro.site).href
-const picture = new URL(`${base}art/${art}.webp`, Astro.site).href
 const tabs = [{ id: 'home', name: 'Home', href: base }, ...genres.map((g) => ({ ...g, href: genrePage(g) }))]
+// The Lady's pages ask before they open, so they can't be got ready without anybody asking for them.
+const ready = { and: [{ href_matches: `${base}*` }, { not: { href_matches: `${ladysHome}*` } }] }
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1c1036" />
-    {/* Draw nothing until the whole page has arrived. Browsers without this hide a sorted list until it's sorted. */}
-    <link rel="expect" href="#page-end" blocking="render" />
-    <script is:inline>document.documentElement.classList.add('js', ...(location.search ? ['sorting'] : []))</script>
-    {/* Kept out of the stylesheets: Chrome gives up on the page change if a sheet without this rule arrives first. */}
-    <style is:inline>@view-transition { navigation: auto; }</style>
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={here} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Shwimpcade" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={here} />
-    <meta property="og:image" content={picture} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href={`${base}icon.png`} />
-    {[fredoka, nunito, nunitoBold].map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin {href} />)}
-    {/* Browsers that can will get a page ready when its tab is hovered or touched. */}
-    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { href_matches: `${base}*` }, eagerness: 'moderate' }] })} />
-  </head>
-  <body data-playroom="arcade" data-surface="glossy" data-shape="rounded">
-    <div class="pr-container cabinet sm:my-6">
-      <header class="sign px-4 py-6 sm:px-7 sm:py-7">
-        <img class="badge w-18 sm:w-28" src={`${base}art/shwimp.webp`} alt="" width="320" height="320" decoding="sync" />
-        <div class="min-w-0">
-          <a href={base} class="pr-display logo block" aria-label="Shwimpcade home"><span class="text-(--shrimp)">Shwimp</span><span class="text-(--lemon)">cade</span></a>
-          <p class="mt-2 text-sm font-bold sm:text-base"><a class="underline underline-offset-3" href={`${base}games/`}>{games.length} free games</a>. Run by a cat.</p>
-        </div>
-        <div class="find">
-          <form id="finder" role="search" action={`${base}games/`}>
-            <input type="search" name="q" class="pr-input" placeholder="Find a game" aria-label="Find a game" autocomplete="off" enterkeyhint="search" />
-            <button class="pr-button" aria-label="Search"><Icon name="search" /></button>
-          </form>
-          <button id="random" type="button" class="pr-button max-md:hidden">Pick one for me</button>
-        </div>
-      </header>
-      <nav class="pr-nav tabs" aria-label="Games by genre">
-        {tabs.map((t) => <a href={t.href} style={`--tab:${t.id === 'home' ? '#ffffff' : `var(--${t.id})`}`} aria-current={t.id === page ? 'page' : t.id === section ? 'true' : undefined}>{t.name}</a>)}
-      </nav>
-      <main class="grid gap-6 p-3 sm:gap-8 sm:p-6">
-        <slot />
-      </main>
-      <footer class="border-t-2 border-pr-edge px-6 py-5 text-center text-sm">
-        <p>Every game is free and runs in your browser. Made by <a class="font-bold underline" href="https://github.com/dills122">dills122</a> with <a class="font-bold underline" href="https://dills122.github.io/playroom/">Playroom</a>.</p>
-      </footer>
+<Frame
+  {title} {description} {art} {ready} siteName="Shwimpcade" icon="icon.png" color="#1c1036"
+  address={new URL(Astro.url.pathname, Astro.site).href}
+  look={{ 'data-playroom': 'arcade', 'data-surface': 'glossy', 'data-shape': 'rounded' }}
+>
+  <script is:inline slot="first">document.documentElement.classList.add('js', ...(location.search ? ['sorting'] : []))</script>
+  <slot name="first" slot="first" />
+  <slot name="over" slot="over" />
+  <header class="sign px-4 py-6 sm:px-7 sm:py-7">
+    <img class="badge w-18 sm:w-28" src={`${base}art/shwimp.webp`} alt="" width="320" height="320" decoding="sync" />
+    <div class="min-w-0">
+      <a href={base} class="pr-display logo block" aria-label="Shwimpcade home"><span class="text-(--shrimp)">Shwimp</span><span class="text-(--lemon)">cade</span></a>
+      <p class="mt-2 text-sm font-bold sm:text-base"><a class="underline underline-offset-3" href={`${base}games/`}>{games.length} free games</a>. Run by a cat.</p>
     </div>
-    <div id="page-end" hidden></div>
-    <script is:inline define:vars={{ play: `${base}play/`, ids: games.map((g) => g.id) }}>
-      document.getElementById('random').onclick = () => { location.href = `${play}${ids[Math.floor(Math.random() * ids.length)]}/` }
-    </script>
-  </body>
-</html>
+    <div class="find">
+      <form id="finder" role="search" action={`${base}games/`}>
+        <input type="search" name="q" class="pr-input" placeholder="Find a game" aria-label="Find a game" autocomplete="off" enterkeyhint="search" />
+        <button class="pr-button" aria-label="Search"><Icon name="search" /></button>
+      </form>
+      <button id="random" type="button" class="pr-button max-md:hidden">Pick one for me</button>
+    </div>
+  </header>
+  <nav class="pr-nav tabs" aria-label="Games by genre">
+    {tabs.map((t) => <a href={t.href} style={`--tab:${t.id === 'home' ? '#ffffff' : `var(--${t.id})`}`} aria-current={t.id === page ? 'page' : t.id === section ? 'true' : undefined}>{t.name}</a>)}
+  </nav>
+  <main class="grid gap-6 p-3 sm:gap-8 sm:p-6">
+    <slot />
+  </main>
+  <footer class="border-t-2 border-pr-edge px-6 py-5 text-center text-sm">
+    <p>Every game is free and runs in your browser. Made by <a class="font-bold underline" href="https://github.com/dills122">dills122</a> with <a class="font-bold underline" href="https://dills122.github.io/playroom/">Playroom</a>.</p>
+  </footer>
+  <slot name="lamp" />
+  <script is:inline slot="after" define:vars={{ play: `${base}play/`, ids: games.map((g) => g.id) }}>
+    document.getElementById('random').onclick = () => { location.href = `${play}${ids[Math.floor(Math.random() * ids.length)]}/` }
+  </script>
+</Frame>

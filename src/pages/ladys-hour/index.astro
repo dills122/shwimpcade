@@ -1,0 +1,37 @@
+---
+import LadysHour from '../../layouts/LadysHour.astro'
+import Room from '../../components/Room.astro'
+import Bed from '../../components/Bed.astro'
+import Chair from '../../components/Chair.astro'
+import Dial from '../../components/Dial.astro'
+import { rooms } from '../../data/games.mjs'
+import { roomPage } from '../../links.mjs'
+---
+<LadysHour title="The Lady’s Hour: scary browser games" description={`${rooms.length} scary games for older kids, one for each room in the house. The later it gets, the worse they get.`} page="midnight">
+  <h1 class="sr-only">The Lady’s Hour</h1>
+  <section class="room parlor" data-room="midnight" aria-label="The Lady, in her chair">
+    <div class="hello">
+      <p class="pr-speech">Good evening. Every room is a game, and they get worse as the night goes on. You may leave whenever you like. I shall note the time.</p>
+      <a class="pr-button text-xl" href={roomPage(rooms[0])}>Start at midnight</a>
+    </div>
+    <div class="seat"><Chair /></div>
+  </section>
+  {rooms.map((room) => <Room {room} />)}
+  <Bed />
+
+  <Fragment slot="after">
+    <div class="pocket early"><Dial every={3} /></div>
+    <script is:inline>
+      {
+        const doors = [...document.querySelectorAll('[data-at]')], clock = document.querySelector('.pocket')
+        const tick = () => {
+          const past = doors.filter((door) => door.getBoundingClientRect().top < innerHeight * .55).at(-1)?.dataset.at ?? 0
+          clock.style.setProperty('--m', past)
+          clock.classList.toggle('early', !past)
+        }
+        addEventListener('scroll', tick, { passive: true })
+        tick()
+      }
+    </script>
+  </Fragment>
+</LadysHour>

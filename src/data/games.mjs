@@ -28,6 +28,8 @@ export const jams = [
   { id: 'boxing', name: 'Boxing Day Jam', theme: 'No theme at all', path: 'boxing-day-game-jam/', art: ['docs/images/cover.jpg', 0.27, 0.32, 0.45], added: '2026-12-26T21:13:06Z' }
 ]
 
+export const playsOn = { yes: 'A computer, tablet or phone', sideways: 'A computer or tablet, or a phone turned sideways', no: 'A computer' }
+
 // Groups shown together on a genre page. Jams make groups too.
 export const series = [
   { id: 'job', name: 'Shwimp gets a job' },
@@ -49,7 +51,6 @@ const solo = [
   { id: 'the-great-indoors', title: 'The Great Indoors', pitch: 'Go fishing in Granddad’s wallpaper. Something in there is biting.', genre: 'adventure', phone: 'sideways', controls: 'Click or tap, then hold and release to reel', added: '2026-12-27T02:14:43Z', art: ['docs/parlor.jpg', 0, 0, 0.75] },
   { id: 'wrenlight', title: 'Wrenlight', pitch: 'They caught the king of all birds, and the sun forgot to rise. Take a quill.', genre: 'adventure', phone: 'no', controls: 'WASD or arrows, Shift to dash, mouse to steer the wren', added: '2026-12-26T23:00:17Z', art: ['docs/images/title.jpg', 0.47, 0.28, 0.53] },
   { id: 'frostwick', title: 'Frostwick: The Longest Night', pitch: 'A role-playing quest in a snowbound village. Go and see Elder Bryn first.', genre: 'adventure', phone: 'yes', controls: 'Click or tap to walk, drag to look around', added: '2026-12-26T22:04:30Z', path: 'frostwick-play/', art: 'shot' },
-  { id: 'may-i-be-excused', title: 'May I Be Excused?', pitch: 'Cut yourself free under the supper table, and only while the cutlery is loud.', genre: 'adventure', phone: 'yes', warn: 'Horror: jump scares, flashing light, body horror and restraint', controls: 'Mouse and Space, or touch', added: '2026-12-27T00:53:23Z', art: ['docs/images/cover.jpg', 0.18, 0, 0.7] },
   { id: 'please-hold-for-the-moon', title: 'Please Hold for the Moon', pitch: 'Work the night switchboard for a city of sleeping people.', genre: 'puzzle', also: ['adventure'], phone: 'sideways', controls: 'Click or tap, or 1–5, F and Enter', added: '2026-12-27T00:07:38Z', art: ['docs/the-lodger.png', 0.02, 0.02, 0.86] },
   { id: 'sketchy', title: 'Sketchy', pitch: 'You saw the thief. The police artist draws exactly what you say.', genre: 'comedy', phone: 'sideways', controls: 'Click or tap. Number keys and Enter work too', added: '2026-12-26T22:07:06Z', art: ['public/cover.jpg', 0.41, 0.18, 0.59] },
   { id: 'emotional-baggage', title: 'Emotional Baggage', pitch: 'Airport security, but the bags are full of feelings.', genre: 'comedy', phone: 'yes', controls: 'Click or tap', added: '2026-12-26T19:24:28Z', art: ['docs/images/cover.jpg', 0.3, 0, 0.7] },
@@ -117,7 +118,14 @@ const finish = (item) => {
   return { ...item, path, url: home + path, repo: path.split('/')[0] }
 }
 
+// Scary games, which are only on the Lady's side.
+const late = [
+  { id: 'may-i-be-excused', title: 'May I Be Excused?', pitch: 'Cut yourself free under the supper table, and only while the cutlery is loud.', genre: 'adventure', phone: 'yes', controls: 'Mouse and Space, or touch', added: '2026-12-27T00:53:23Z', art: ['docs/images/cover.jpg', 0.18, 0, 0.7] },
+  { id: 'there-there', title: 'There, There', pitch: 'It’s 3:07 and she’s awake. Go down the hall, settle her, and go back to bed.', genre: 'adventure', phone: 'yes', controls: 'WASD and mouse, or touch. Hold Space to close your eyes', added: '2026-12-27T23:14:44Z', art: ['docs/images/cover.jpg', 0.3, 0, 0.7] }
+]
+
 export const games = [...solo, ...together].map(finish)
+export const everyGame = [...games, ...late.map(finish)]
 for (const jam of jams) Object.assign(jam, finish(jam), { games: games.filter((g) => g.jam === jam.id) })
 
 // Top picks. The first one gets the big window.
@@ -129,7 +137,7 @@ export const notGames = [
   'wap-labs', 'collatix', 'footy-data-kit', 'footy-stats', 'reef', 'session-chat', 'MTG-Card-Analyzer', 'Blog'
 ]
 
-export const byId = Object.fromEntries(games.map((g) => [g.id, g]))
+export const byId = Object.fromEntries(everyGame.map((g) => [g.id, g]))
 export const inGenre = (id) => games.filter((g) => g.genre === id || g.also?.includes(id))
 
 const groupOf = (g) => g.series ?? g.jam
@@ -157,3 +165,19 @@ export function grouped(list) {
   const rest = list.filter((g) => !used.has(g))
   return rest.length ? [...sets, { id: 'rest', name: sets.length ? 'And more' : '', games: rest }] : sets
 }
+
+// The Lady's Hour. Each room is a game, and the later it is, the scarier it gets. That order comes from
+// playing them. A game listed here that isn't in `late` above is on both sides of the arcade.
+//
+// at        minutes past midnight
+// says      the Lady's opinion
+// scares    what a parent would want to know about, then `has`, what else is in it
+// age       a suggestion, for the two that are properly frightening
+// softer    where to find the game's own setting for softer scares, and what it leaves in
+export const rooms = [
+  { id: 'the-great-indoors', at: 5, room: 'The parlor', tab: 'Parlor', says: 'There are fish in the wallpaper. I had it put up by professionals.', has: ['Strange fish', 'Odd visitors'] },
+  { id: 'nothing-there', at: 15, room: 'The front hall', tab: 'Front hall', says: 'There are three ghosts in the house. One of them is holding the elevator. Do say thank you.', has: ['Friendly ghosts'] },
+  { id: 'please-hold-for-the-moon', at: 25, room: 'The telephone room', tab: 'Telephone', says: 'Nine callers tonight. The telephone exchange would rather you stayed.', has: ['Odd callers', 'Loose teeth', 'Somebody with no face'] },
+  { id: 'there-there', at: 45, room: 'The upstairs hallway', tab: 'Upstairs', says: 'She’s awake again. Go down the hall and settle her. It is always the same hall.', scares: ['Jump scares', 'Screaming'], has: ['Darkness', 'Crying'], age: '12 and up', softer: 'Tick “Softer scares, no flashing” in the game’s options. It’s still dark, and still sad.' },
+  { id: 'may-i-be-excused', at: 55, room: 'The dining room', tab: 'Dining room', says: 'Supper is at eight. They have set a place for you. They have also set some straps.', scares: ['Jump scares', 'Flashing light', 'Body horror'], has: ['Being tied up', 'Darkness'], age: '13 and up', softer: 'Tick “Softer scares, no flashing” on the game’s first screen. The lightning gets dimmer, but it doesn’t stop.' }
+].map((room) => ({ ...byId[room.id], scares: [], ...room, time: `12:${String(room.at).padStart(2, '0')}` }))

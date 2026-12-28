@@ -3,6 +3,8 @@ import Arcade from '../layouts/Arcade.astro'
 import Tile from '../components/Tile.astro'
 import Picture from '../components/Picture.astro'
 import Meta from '../components/Meta.astro'
+import Lights from '../components/Lights.astro'
+import Lamp from '../components/Lamp.astro'
 import { games, genres, jams, picks, byId, inGenre } from '../data/games.mjs'
 import { base, playPage, jamPage, genrePage } from '../links.mjs'
 const [top, ...others] = picks.map((id) => byId[id])
@@ -22,6 +24,10 @@ const bySize = [...genres].sort((a, b) => inGenre(a.id).length - inGenre(b.id).l
 const shelves = genres.map((genre) => bySize.find((s) => s.genre === genre))
 ---
 <Arcade title="Shwimpcade: free browser games" description={`${games.length} free browser games, from cat heists to coffin racing. Nothing to install.`} page="home">
+  {/* The way to the Lady's side. Anybody coming back from there arrives in the dark. */}
+  <script is:inline slot="first">if (location.hash === '#lights-on') document.documentElement.classList.add('dark')</script>
+  <Lights slot="over" />
+  <Lamp slot="lamp" />
   <h1 class="sr-only">Shwimpcade</h1>
 
   <section aria-labelledby="picks" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
