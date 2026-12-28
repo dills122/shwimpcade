@@ -71,9 +71,11 @@ function tell(report) {
   const title = 'The arcade needs a look'
   const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' })
   const body = report && `${report}\nOnce this is fixed and pushed, the issue closes by itself.`
-  const open = JSON.parse(gh('issue', 'list', '--state', 'open', '--author', 'app/github-actions', '--json', 'number,title,body')).find((issue) => issue.title === title)
+  // `gh issue list --author` never finds a bot's issues, so look through them all. The newest comes first.
+  const [open, ...extra] = JSON.parse(gh('issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title,body,author')).filter((issue) => issue.title === title && issue.author.is_bot)
   if (!open) return body && gh('issue', 'create', '--title', title, '--body', body)
   const number = String(open.number)
+  for (const issue of extra) gh('issue', 'close', String(issue.number), '--comment', `#${number} has the latest.`)
   if (!body) return gh('issue', 'close', number, '--comment', 'All fixed. The arcade is up to date.')
   const old = open.body.replaceAll('\r', '')
   if (old.trim() === body.trim()) return
