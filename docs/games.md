@@ -7,7 +7,7 @@ Made from `src/data/games.mjs` by `npm run list`. Change that file, not this one
 
 Top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
 
-Public scoreboards: Pulse Drive, Shwimp’s Snow Taxi, One (1) Adult, Bait & Ballot, Shwimp’s Midnight Bakery, Act Casual, Shwimp!, The Ninth Life, Shwimp’s Midnight Zoomies, Wide Appeal, Shwimp’s Swing Vote!, Shove City!, Shwimp’s Moving Company, The Great Indoors, Slack Water, Violet Computer Lab.
+Public scoreboards: Pulse Drive, Shwimp’s Snow Taxi, One (1) Adult, Bait & Ballot, Shwimp’s Midnight Bakery, Act Casual, Shwimp!, The Ninth Life, Shwimp’s Midnight Zoomies, Wide Appeal, Shwimp’s Swing Vote!, Shove City!, Shwimp’s Moving Company, The Great Indoors, Slack Water, Violet Computer Lab, Six Feet Downhill, Thar She Blows Back!, Snip Shop, Core Dump.
 
 ## On their own
 
