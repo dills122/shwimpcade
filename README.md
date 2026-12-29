@@ -15,7 +15,7 @@ Then open http://localhost:5210/shwimpcade/. This shows the finished site, with 
 
 While changing things, use `npm run dev` instead. It updates as you save.
 
-Scoreboards say “Scores are napping” in both, because the score service only talks to the real site.
+The arcade's own pages show the real scores in `npm run preview`, but can't change them. They say “Scores are napping” in `npm run dev`, and inside games in both, because the score service only talks to the real site.
 
 ## Change it
 
@@ -23,8 +23,8 @@ Scoreboards say “Scores are napping” in both, because the score service only
 | --- | --- |
 | Add, move or reword a game | Edit `src/data/games.mjs`, then run `npm run art` and `npm run list` |
 | Change the top picks | Edit `picks` in `src/data/games.mjs`. The first one gets the big window, and needs a `hero` picture |
-| Give a game a scoreboard | Add its `boards` in `src/data/games.mjs`. The game itself has to post scores first |
-| Update the scoreboard component | Copy `dist/shwimp-scores.js` from [shwimp-scores](https://github.com/dills122/shwimp-scores) into `public/scores/` |
+| Give a game a scoreboard | Add its boards in `src/data/boards.mjs`, then run `npm run list`. The game itself has to post scores first |
+| Update the scoreboards | `npm install --save-exact scorecade@latest` |
 | Change a picture's crop | Edit the game's `art` line, then run `npm run art` |
 | Fetch a game's picture again after it changed | Run `npm run art -- --fresh` |
 | Change what’s in The Lady’s Hour | Edit `rooms` in `src/data/games.mjs`. A game that should only be there goes in `late`, in the same file |
@@ -79,4 +79,4 @@ Every push to `main` builds the site and publishes it to GitHub Pages.
 
 ## Credits and license
 
-Made with [Playroom](https://github.com/dills122/playroom), Tailwind CSS 4 and Astro. The [MIT license](LICENSE) covers this site's code. The pictures come from the games and stay under each game's own terms. The fonts, Fredoka and Nunito, are under the SIL Open Font License, and the scoreboard library, [shwimp-scores](https://github.com/dills122/shwimp-scores), is under the MIT license. [Their licenses](public/licenses/) ship with the site.
+Made with [Playroom](https://github.com/dills122/playroom), Tailwind CSS 4 and Astro. The [MIT license](LICENSE) covers this site's code. The pictures come from the games and stay under each game's own terms. The fonts, Fredoka and Nunito, are under the SIL Open Font License, and the scoreboard library, [Scorecade](https://github.com/dills122/scorecade), is under the MIT license. [Their licenses](public/licenses/) ship with the site.
