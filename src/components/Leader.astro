@@ -14,9 +14,12 @@ const { game } = Astro.props
   type Setup = { game: string, boards: Record<string, { name: string }> }
   type Leader = { id: string, row: Row }
 
+  // Some games have a board for each of dozens of places. This many are asked for, one after the other.
+  const LOOK = 5
+
   /** The first of a game's boards that anybody is on, and who is on top of it. */
   async function ask({ game, boards }: Setup): Promise<Leader | null> {
-    for (const id of Object.keys(boards)) {
+    for (const id of Object.keys(boards).slice(0, LOOK)) {
       const res = await fetch(`${service}/v1/boards/${game}/${id}?period=all&limit=1`, { signal: AbortSignal.timeout(8000) })
       if (!res.ok) throw new Error(`${game}/${id} gives a ${res.status} error`)
       const [row] = (await res.json()).rows as Row[]
@@ -60,7 +63,11 @@ const { game } = Astro.props
           part('value', scores.format(top.id, top.row.value)), ' ',
           ...(Object.keys(about.boards).length > 1 ? [part('where', about.boards[top.id].name)] : [])
         )
-      } else place.append(part('none', 'No scores yet'), ' ', part('none first', 'Be the first!'))
+      } else {
+        const boards = Object.keys(about.boards).length // there may be scores on those that weren't asked for
+        if (boards > LOOK) place.append(part('none', `${boards} boards`))
+        else place.append(part('none', 'No scores yet'), ' ', part('none first', 'Be the first!'))
+      }
     } catch (error) {
       console.warn(error)
       place.append(part('none', 'Scores are napping'))
