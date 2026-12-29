@@ -1,0 +1,33 @@
+---
+// One game's scoreboard, with a menu if it has several. The page also needs <Scores>, further up.
+const { game, rows } = Astro.props
+const boards = Object.entries(game.scores.boards)
+---
+<div class="board">
+  {boards.length > 1 ? (
+    <label class="which">
+      <span class="sr-only">Scoreboard</span>
+      <select class="pr-input" autocomplete="off">{boards.map(([id, { name }]) => <option value={id}>{name}</option>)}</select>
+    </label>
+  ) : <p class="which">{boards[0][1].name}</p>}
+  <score-board game={game.scores.game} board={boards[0][0]} period="all" {rows} />
+</div>
+
+<script>
+  for (const select of document.querySelectorAll<HTMLSelectElement>('.board select'))
+    select.addEventListener('change', () => select.closest('.board')!.querySelector('score-board')!.setAttribute('board', select.value))
+</script>
+
+<style>
+  .board { display: grid; gap: .75rem; }
+  /* As tall with a name in it as with a menu, so that boards side by side or in turn line up. */
+  .which { display: grid; align-items: center; min-height: 2.75rem; font: 700 1.1875rem/1.2 var(--pr-display); color: var(--pr-navy); }
+  .which select { width: 100%; }
+  score-board {
+    --score-font: var(--pr-body); --score-gap: 12px; --score-radius: 10px;
+    --score-text: #2a1346; --score-muted: var(--pr-muted); --score-surface: transparent; --score-line: var(--pr-edge); --score-accent: var(--pr-navy);
+  }
+  score-board::part(title) { display: none; }
+  /* It's in a window already. */
+  score-board::part(box) { padding: 0; border: 0; border-radius: 0; }
+</style>

@@ -1,8 +1,8 @@
 ---
 import Frame from './Frame.astro'
 import Icon from '../components/Icon.astro'
-import { genres, games } from '../data/games.mjs'
-import { base, genrePage, ladysHome } from '../links.mjs'
+import { genres, games, withScores } from '../data/games.mjs'
+import { base, genrePage, ladysHome, scoresPage } from '../links.mjs'
 // page: the tab for this page. section: the tab this page belongs under.
 const { title, description, page, section, art = 'hero' } = Astro.props
 const tabs = [{ id: 'home', name: 'Home', href: base }, ...genres.map((g) => ({ ...g, href: genrePage(g) }))]
@@ -21,7 +21,7 @@ const ready = { and: [{ href_matches: `${base}*` }, { not: { href_matches: `${la
     <img class="badge w-18 sm:w-28" src={`${base}art/shwimp.webp`} alt="" width="320" height="320" decoding="sync" />
     <div class="min-w-0">
       <a href={base} class="pr-display logo block" aria-label="Shwimpcade home"><span class="text-(--shrimp)">Shwimp</span><span class="text-(--lemon)">cade</span></a>
-      <p class="mt-2 text-sm font-bold sm:text-base"><a class="underline underline-offset-3" href={`${base}games/`}>{games.length} free games</a>. Run by a cat.</p>
+      <p class="mt-2 text-sm font-bold sm:text-base"><a class="underline underline-offset-3" href={`${base}games/`}>{games.length} free games</a>, {withScores.length} with <a class="underline underline-offset-3" href={scoresPage}>high scores</a>. Run by a cat.</p>
     </div>
     <div class="find">
       <form id="finder" role="search" action={`${base}games/`}>

@@ -6,8 +6,11 @@
 //           'no' was made for a keyboard and mouse
 // art       [file in the game's repository, left, top, width] of a 4:3 crop, as fractions
 //           of the picture. 'shot' means the picture was taken from the running game.
-// boards    the game's scoreboards on scores.shwimp.dev, as [id, name], copied from boards/ in shwimp-scores
 // note      anything a player needs to know to get started
+//
+// High scores are in boards.mjs.
+
+import { scored, setup } from './boards.mjs'
 
 export const genres = [
   { id: 'action', name: 'Action', title: 'Action games', blurb: 'Quick paws, short rounds and one more go.' },
@@ -38,11 +41,11 @@ export const series = [
 
 const solo = [
   { id: 'the-ninth-life', title: 'The Ninth Life', pitch: 'Four cat heists in Port Marzipan, with a dessert trolley for a getaway car.', genre: 'adventure', series: 'capers', phone: 'sideways', controls: 'Tap or click, or WASD to walk, 1–3 to switch cats and Space', added: '2026-12-27T15:55:53Z', art: ['art/cover.webp', 0.32, 0.03, 0.66], hero: ['art/cover.webp', 0, 0, 1] },
-  { id: 'midnight-zoomies', title: 'Shwimp’s Midnight Zoomies', pitch: 'Ride an office chair through a closed mall and knock down towers of tuna.', genre: 'action', series: 'job', phone: 'sideways', boards: [['classic', 'Classic'], ['cart-attack', 'Cart Attack'], ['soda-slide', 'Soda Slide'], ['pinball-panic', 'Pinball Panic']], controls: 'Click, tap or drag to steer, or arrow keys or WASD', added: '2026-12-26T23:24:48Z', art: ['docs/arcade.png', 0.12, 0.1, 0.78] },
-  { id: 'pulse-drive', title: 'Pulse Drive', pitch: 'A space shooter that runs on the beat. Tap in time for a bigger blast.', genre: 'action', phone: 'yes', boards: [['score', 'High score']], controls: 'WASD and mouse, touch sticks or a controller', added: '2026-12-26T06:21:42Z', art: ['docs/gameplay.png', 0.2, 0.1, 0.7] },
-  { id: 'shwimps-snow-taxi', title: 'Shwimp’s Snow Taxi', pitch: 'Pull eight cats home in one long train of sleighs. Mind the snowballs.', genre: 'action', series: 'job', phone: 'yes', boards: [['coins', 'Coins'], ['time', 'Fastest ride']], controls: 'WASD or arrows, Space to dash, or tap where to go', added: '2026-12-26T02:27:13Z', art: ['docs/gameplay.png', 0.16, 0.1, 0.68] },
-  { id: 'shwimps-midnight-bakery', title: 'Shwimp’s Midnight Bakery', pitch: 'Dash trays of warm pastries to a village of hungry cats.', genre: 'action', series: 'job', phone: 'yes', boards: [['cozy', 'Cozy shift'], ['rush', 'Late rush']], controls: 'WASD or arrows, Space to dash, or tap where to go', added: '2026-12-26T03:14:09Z', art: ['docs/gameplay.png', 0.19, 0.08, 0.62] },
-  { id: 'shwimps-moving-company', title: 'Shwimp’s Moving Company', pitch: 'Pivot a sofa through five houses, or smash the lot on Demolition Day.', genre: 'action', also: ['puzzle'], series: 'job', phone: 'sideways', boards: [['bungalow', 'Biscuit’s Bungalow'], ['loft', 'Mochi’s Seaside Loft'], ['estate', 'Reginald’s Estate'], ['arcade', 'Beans’ Arcade'], ['observatory', 'Void’s Observatory']], controls: 'WASD or arrows, Space to grab, Q and E to pivot, or drag', added: '2026-12-26T04:18:27Z', art: ['docs/gameplay.png', 0.04, 0.09, 0.78] },
+  { id: 'midnight-zoomies', title: 'Shwimp’s Midnight Zoomies', pitch: 'Ride an office chair through a closed mall and knock down towers of tuna.', genre: 'action', series: 'job', phone: 'sideways', controls: 'Click, tap or drag to steer, or arrow keys or WASD', added: '2026-12-26T23:24:48Z', art: ['docs/arcade.png', 0.12, 0.1, 0.78] },
+  { id: 'pulse-drive', title: 'Pulse Drive', pitch: 'A space shooter that runs on the beat. Tap in time for a bigger blast.', genre: 'action', phone: 'yes', controls: 'WASD and mouse, touch sticks or a controller', added: '2026-12-26T06:21:42Z', art: ['docs/gameplay.png', 0.2, 0.1, 0.7] },
+  { id: 'shwimps-snow-taxi', title: 'Shwimp’s Snow Taxi', pitch: 'Pull eight cats home in one long train of sleighs. Mind the snowballs.', genre: 'action', series: 'job', phone: 'yes', controls: 'WASD or arrows, Space to dash, or tap where to go', added: '2026-12-26T02:27:13Z', art: ['docs/gameplay.png', 0.16, 0.1, 0.68] },
+  { id: 'shwimps-midnight-bakery', title: 'Shwimp’s Midnight Bakery', pitch: 'Dash trays of warm pastries to a village of hungry cats.', genre: 'action', series: 'job', phone: 'yes', controls: 'WASD or arrows, Space to dash, or tap where to go', added: '2026-12-26T03:14:09Z', art: ['docs/gameplay.png', 0.19, 0.08, 0.62] },
+  { id: 'shwimps-moving-company', title: 'Shwimp’s Moving Company', pitch: 'Pivot a sofa through five houses, or smash the lot on Demolition Day.', genre: 'action', also: ['puzzle'], series: 'job', phone: 'sideways', controls: 'WASD or arrows, Space to grab, Q and E to pivot, or drag', added: '2026-12-26T04:18:27Z', art: ['docs/gameplay.png', 0.04, 0.09, 0.78] },
   { id: 'shwimps-fix-it-shop', title: 'Shwimp’s Fix-It Shop', pitch: 'Six broken machines and a confetti cannon that won’t stop quacking.', genre: 'puzzle', also: ['school'], series: 'job', phone: 'sideways', controls: 'Click, tap or drag. Keyboard works too', added: '2026-12-26T05:46:30Z', art: ['docs/gameplay.png', 0.05, 0, 0.9] },
   { id: 'shwimps-thinking-town', title: 'Shwimp’s Thinking Town', pitch: 'Fifty puzzles in four neighborhoods, from cookie patterns to a lost duck.', genre: 'school', series: 'job', phone: 'sideways', controls: 'Click or tap. Keyboard works too', added: '2026-12-26T17:38:57Z', art: ['docs/gameplay.png', 0, 0, 1] },
   { id: 'operation-noodle', title: 'Operation Noodle', pitch: 'Three spy cases for kids, in Budapest, Vienna and Venice.', genre: 'adventure', also: ['school'], series: 'capers', phone: 'sideways', controls: 'Click or tap. Keyboard works too', added: '2026-12-26T21:20:50Z', art: ['docs/vienna.png', 0, 0, 1] },
@@ -115,7 +118,7 @@ const together = [
 const home = 'https://dills122.github.io/'
 const finish = (item) => {
   const path = item.path ?? item.id + '/'
-  return { ...item, path, url: home + path, repo: path.split('/')[0] }
+  return { ...item, path, url: home + path, repo: path.split('/')[0], ...(scored[item.id] && { scores: setup(item.id) }) }
 }
 
 // Scary games, which are only on the Lady's side.
@@ -138,6 +141,7 @@ export const notGames = [
 ]
 
 export const byId = Object.fromEntries(everyGame.map((g) => [g.id, g]))
+export const withScores = Object.keys(scored).map((id) => byId[id])
 export const inGenre = (id) => games.filter((g) => g.genre === id || g.also?.includes(id))
 
 const groupOf = (g) => g.series ?? g.jam

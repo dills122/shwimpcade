@@ -1,6 +1,7 @@
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 export const playPage = (game) => `${base}play/${game.id}/`
 export const jamPage = (jam) => `${base}jams/${jam.id}/`
+export const scoresPage = `${base}high-scores/`
 export const genrePage = (genre) => `${base}${genre.id}/`
 
 // The Lady's side. This is the one line to change if it moves to an address of its own, like

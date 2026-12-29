@@ -1,6 +1,6 @@
 // Write docs/games.md, the readable version of src/data/games.mjs. Run `npm run list`.
 import fs from 'node:fs'
-import { games, genres, jams, picks, byId, rooms } from '../src/data/games.mjs'
+import { games, genres, jams, picks, byId, withScores, rooms } from '../src/data/games.mjs'
 const phone = { yes: 'Yes', sideways: 'Sideways', no: 'Computer is best' }
 const genre = (id) => genres.find((g) => g.id === id).name
 const row = (g) => `| [${g.title}](${g.url}) | ${g.pitch} | ${[g.genre, ...(g.also ?? [])].map(genre).join(', ')} | ${g.controls} | ${phone[g.phone]} |`
@@ -16,7 +16,7 @@ ${count('yes')} play on a phone, ${count('sideways')} play on a phone turned sid
 
 Top picks: ${picks.map((id) => byId[id].title).join(', ')}.
 
-Public scoreboards: ${games.filter((g) => g.boards).map((g) => g.title).join(', ')}.
+Public scoreboards: ${withScores.map((g) => g.title).join(', ')}.
 
 ## On their own
 

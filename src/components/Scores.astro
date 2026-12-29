@@ -1,0 +1,10 @@
+---
+// Scorecade with these games' boards. It goes above the first board on a page and runs right there,
+// so the boards are complete the first time anything is drawn.
+import library from 'scorecade/dist/scorecade.js?url'
+const { games } = Astro.props
+---
+<script is:inline src={library}></script>
+<script is:inline define:vars={{ setups: games.map((game) => game.scores) }}>
+  for (const setup of setups) window.Scorecade?.createScores(setup)
+</script>
