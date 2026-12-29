@@ -1,9 +1,10 @@
-// Is the arcade up to date? Looks for new games, changed pictures and broken links, and prints what needs doing.
+// Is the arcade up to date? Looks for new games, changed pictures, broken links and scoreboards that don't match, and prints what needs doing.
 // With --issue it also keeps one GitHub issue saying the same thing, and closes it once all is well.
 // GitHub runs that every week: see .github/workflows/check.yml.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import { everyGame, jams, notGames } from '../src/data/games.mjs'
+import { everyGame, jams, notGames, withScores } from '../src/data/games.mjs'
+import { service } from '../src/data/boards.mjs'
 import { get, rawFile, fingerprint } from './web.mjs'
 
 const all = [...everyGame, ...jams]
@@ -56,10 +57,21 @@ function changedPictures() {
   })
 }
 
-const [added, broken, pictures] = await Promise.all([newGames(), brokenLinks(), changedPictures()])
+/** Boards that the score service doesn't have, or shows another way. */
+const wrongBoards = () => each(withScores.flatMap(({ title, scores }) => Object.entries(scores.boards).map(([id, board]) => ({ title, game: scores.game, id, board }))), async ({ title, game, id, board }) => {
+  const res = await get(`${service}/v1/boards/${game}/${id}?period=all&limit=1`)
+  if (!res?.ok) return `${title}: \`${game}/${id}\` ${res ? `gives a ${res.status} error` : 'didn’t answer'}`
+  const { board: real } = await res.json()
+  const { format = 'points', better = format === 'time' ? 'low' : 'high', unit } = board
+  const wrong = Object.entries({ format, better, unit }).filter(([key, value]) => real[key] !== value).map(([key]) => `\`${key}\` is \`${real[key]}\` there`)
+  if (wrong.length) return `${title}: \`${game}/${id}\`, ${wrong.join(' and ')}`
+})
+
+const [added, broken, pictures, boards] = await Promise.all([newGames(), brokenLinks(), changedPictures(), wrongBoards()])
 const part = (title, list, help) => (list.length ? `## ${title}\n\n${list.map((line) => `- ${line}`).join('\n')}\n\n${help}\n` : '')
 const report = [
   part('Broken links', broken, 'If a game has moved, change its `path` in `src/data/games.mjs`.'),
+  part('Scoreboards that don’t match', boards, 'Copy the board from `boards/` in shwimp-scores to `src/data/boards.mjs`.'),
   part('New games', added, 'To add one, give it an entry in `src/data/games.mjs`, then run `npm run art` and `npm run list`. If it isn’t a game, add its name to `notGames` in the same file.'),
   part('Changed pictures', pictures, 'Run `npm run art -- --fresh` and look at the new pictures in `public/art/`. A crop may need moving. If a file has moved, change the game’s `art` line first.')
 ].filter(Boolean).join('\n')

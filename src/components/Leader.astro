@@ -1,0 +1,87 @@
+---
+// Who is on top of a game, and with what score. The line is there from the start, so nothing moves when it's filled in.
+const { game } = Astro.props
+---
+<span class="leader" data-leader={game.id}></span>
+
+<script>
+  import library from 'scorecade/dist/scorecade.js?url'
+  import { service, setup } from '../data/boards.mjs'
+
+  type Row = { id: string, handle: string, value: number }
+  type Library = { createScores(options: object): { player: { id: string } | null, format(board: string, value: number): string } }
+
+  type Setup = { game: string, boards: Record<string, { name: string }> }
+  type Leader = { id: string, row: Row }
+
+  /** The first of a game's boards that anybody is on, and who is on top of it. */
+  async function ask({ game, boards }: Setup): Promise<Leader | null> {
+    for (const id of Object.keys(boards)) {
+      const res = await fetch(`${service}/v1/boards/${game}/${id}?period=all&limit=1`, { signal: AbortSignal.timeout(8000) })
+      if (!res.ok) throw new Error(`${game}/${id} gives a ${res.status} error`)
+      const [row] = (await res.json()).rows as Row[]
+      if (row) return { id, row }
+    }
+    return null
+  }
+
+  // Each request counts towards the service's free plan, so while somebody looks around, an answer is good for a while.
+  async function leaderOf(about: Setup) {
+    const name = `leader:${about.game}`
+    try {
+      const { at, leader } = JSON.parse(sessionStorage.getItem(name)!)
+      if (Math.abs(Date.now() - at) < 120_000) return leader as Leader | null
+    } catch {}
+    const leader = await ask(about)
+    try { sessionStorage.setItem(name, JSON.stringify({ at: Date.now(), leader })) } catch {}
+    return leader
+  }
+
+  // Only it knows how each game writes its scores, and who is playing. Not every page has it yet.
+  let loading: Promise<Library> | undefined
+  const scorecade = () => loading ??= new Promise((done, fail) => {
+    const here = () => (window as unknown as { Scorecade?: Library }).Scorecade
+    const found = here()
+    if (found) return done(found)
+    const script = Object.assign(document.createElement('script'), { src: library, onload: () => done(here()!), onerror: fail })
+    document.head.append(script)
+  })
+
+  async function fill(place: HTMLElement) {
+    const part = (name: string, text: string) => Object.assign(document.createElement('span'), { className: name, textContent: text })
+    try {
+      const about = setup(place.dataset.leader)
+      const top = await leaderOf(about)
+      if (top) {
+        const scores = (await scorecade()).createScores(about)
+        place.dataset.board = top.id
+        place.append(
+          part('who', scores.player?.id === top.row.id ? 'You' : top.row.handle), ' ',
+          part('value', scores.format(top.id, top.row.value)), ' ',
+          ...(Object.keys(about.boards).length > 1 ? [part('where', about.boards[top.id].name)] : [])
+        )
+      } else place.append(part('none', 'No scores yet'), ' ', part('none first', 'Be the first!'))
+    } catch (error) {
+      console.warn(error)
+      place.append(part('none', 'Scores are napping'))
+    }
+    place.dataset.ready = ''
+    place.dispatchEvent(new Event('leader', { bubbles: true }))
+  }
+
+  const near = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) {
+      near.unobserve(target)
+      fill(target as HTMLElement)
+    }
+  }, { rootMargin: '300px' })
+  for (const place of document.querySelectorAll('[data-leader]')) near.observe(place)
+</script>
+
+<style is:global>
+  .leader { display: flex; gap: .1rem .5rem; min-width: 0; min-height: 1lh; opacity: 0; font-weight: 700; }
+  .leader[data-ready] { opacity: 1; transition: opacity 180ms; }
+  .leader > .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leader > .value { flex: none; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .leader[data-ready] { transition: none; } }
+</style>
