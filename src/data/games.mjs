@@ -41,6 +41,7 @@ export const series = [
 ]
 
 const solo = [
+  { id: 'the-other-left', title: 'The Other Left', pitch: 'You’re the sat nav. Give Dad directions in the voice his daughter recorded when she was eight.', genre: 'adventure', phone: 'yes', controls: 'Click or tap the buttons, or use the arrow keys, A, W, H and M', added: '2026-12-27T21:27:22Z', art: ['docs/images/cover.jpg', 0.08, 0, 0.83] },
   { id: 'the-ninth-life', title: 'The Ninth Life', pitch: 'Four cat heists in Port Marzipan, with a dessert trolley for a getaway car.', genre: 'adventure', series: 'capers', phone: 'sideways', controls: 'Tap or click, or WASD to walk, 1–3 to switch cats and Space', added: '2026-12-27T15:55:53Z', art: ['art/cover.webp', 0.32, 0.03, 0.66], hero: ['art/cover.webp', 0, 0, 1] },
   { id: 'midnight-zoomies', title: 'Shwimp’s Midnight Zoomies', pitch: 'Ride an office chair through a closed mall and knock down towers of tuna.', genre: 'action', series: 'job', phone: 'sideways', controls: 'Click, tap or drag to steer, or arrow keys or WASD', added: '2026-12-26T23:24:48Z', art: ['docs/arcade.png', 0.12, 0.1, 0.78] },
   { id: 'pulse-drive', title: 'Pulse Drive', pitch: 'A space shooter that runs on the beat. Tap in time for a bigger blast.', genre: 'action', phone: 'yes', controls: 'WASD and mouse, touch sticks or a controller', added: '2026-12-26T06:21:42Z', art: ['docs/gameplay.png', 0.2, 0.1, 0.7] },

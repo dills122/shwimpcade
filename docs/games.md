@@ -2,8 +2,8 @@
 
 Made from `src/data/games.mjs` by `npm run list`. Change that file, not this one.
 
-53 games: 20 on their own and 33 in 6 jams.
-13 play on a phone, 15 play on a phone turned sideways, and 25 are best on a computer.
+54 games: 21 on their own and 33 in 6 jams.
+14 play on a phone, 15 play on a phone turned sideways, and 25 are best on a computer.
 
 Top picks: The Ninth Life, Shwimp’s Midnight Zoomies, Frost Fair, Pulse Drive, Shwimp’s Fix-It Shop, The Great Indoors, Wide Appeal.
 
@@ -13,6 +13,7 @@ Public scoreboards: Pulse Drive, Shwimp’s Snow Taxi, One (1) Adult, Bait & Bal
 
 | Game | Pitch | Genre | Controls | Phone |
 | --- | --- | --- | --- | --- |
+| [The Other Left](https://baby-grand-amusements.github.io/the-other-left/) | You’re the sat nav. Give Dad directions in the voice his daughter recorded when she was eight. | Adventure | Click or tap the buttons, or use the arrow keys, A, W, H and M | Yes |
 | [The Ninth Life](https://baby-grand-amusements.github.io/the-ninth-life/) | Four cat heists in Port Marzipan, with a dessert trolley for a getaway car. | Adventure | Tap or click, or WASD to walk, 1–3 to switch cats and Space | Sideways |
 | [Shwimp’s Midnight Zoomies](https://baby-grand-amusements.github.io/midnight-zoomies/) | Ride an office chair through a closed mall and knock down towers of tuna. | Action | Click, tap or drag to steer, or arrow keys or WASD | Sideways |
 | [Pulse Drive](https://baby-grand-amusements.github.io/pulse-drive/) | A space shooter that runs on the beat. Tap in time for a bigger blast. | Action | WASD and mouse, touch sticks or a controller | Yes |

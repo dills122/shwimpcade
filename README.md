@@ -1,6 +1,6 @@
 # Shwimpcade
 
-An arcade of 53 free browser games, many of them starring a cat named Shwimp. After dark, the other cat takes over: turn the lights off at the bottom of the front page to find [The Lady’s Hour](#the-ladys-hour), with five scary games for older kids.
+An arcade of 54 free browser games, many of them starring a cat named Shwimp. After dark, the other cat takes over: turn the lights off at the bottom of the front page to find [The Lady’s Hour](#the-ladys-hour), with five scary games for older kids.
 
 **[Play at baby-grand-amusements.github.io/shwimpcade](https://baby-grand-amusements.github.io/shwimpcade/)**
 
