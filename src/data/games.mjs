@@ -1,6 +1,6 @@
 // Every game the arcade lists. This is the one place to add, move or reword a game.
 //
-// path      where it lives under https://dills122.github.io/
+// path      where it lives under the organization's Pages origin
 // genre     the shelf it sits on; `also` puts it on more shelves
 // phone     'yes' plays on a phone, 'sideways' plays on a phone turned sideways,
 //           'no' was made for a keyboard and mouse
@@ -11,6 +11,7 @@
 // High scores are in boards.mjs.
 
 import { scored, setup } from './boards.mjs'
+import { site } from './publishing.mjs'
 
 export const genres = [
   { id: 'action', name: 'Action', title: 'Action games', blurb: 'Quick paws, short rounds and one more go.' },
@@ -115,7 +116,7 @@ const together = [
   ])
 ]
 
-const home = 'https://dills122.github.io/'
+const home = site + '/'
 const finish = (item) => {
   const path = item.path ?? item.id + '/'
   return { ...item, path, url: home + path, repo: path.split('/')[0], ...(scored[item.id] && { scores: setup(item.id) }) }
@@ -136,8 +137,7 @@ export const picks = ['the-ninth-life', 'midnight-zoomies', 'frost-fair', 'pulse
 
 // Other things published under the same account, so that `npm run check` doesn't take them for new games.
 export const notGames = [
-  'shwimpcade', 'tiny-tongues', 'playroom', 'wtls-lab', 'formly-contract', 'sandtable', 'dev-landing', 'corp-marketing', 'trove', 'kyn',
-  'wap-labs', 'collatix', 'footy-data-kit', 'footy-stats', 'reef', 'session-chat', 'MTG-Card-Analyzer', 'Blog'
+  'shwimpcade', 'tiny-tongues', 'sandtable'
 ]
 
 export const byId = Object.fromEntries(everyGame.map((g) => [g.id, g]))

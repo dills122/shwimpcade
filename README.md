@@ -2,7 +2,7 @@
 
 An arcade of 53 free browser games, many of them starring a cat named Shwimp. After dark, the other cat takes over: turn the lights off at the bottom of the front page to find [The Lady’s Hour](#the-ladys-hour), with five scary games for older kids.
 
-**[Play at dills122.github.io/shwimpcade](https://dills122.github.io/shwimpcade/)**
+**[Play at baby-grand-amusements.github.io/shwimpcade](https://baby-grand-amusements.github.io/shwimpcade/)**
 
 ## Run it here
 
@@ -28,7 +28,7 @@ The arcade's own pages show the real scores in `npm run preview`, but can't chan
 | Change a picture's crop | Edit the game's `art` line, then run `npm run art` |
 | Fetch a game's picture again after it changed | Run `npm run art -- --fresh` |
 | Change what’s in The Lady’s Hour | Edit `rooms` in `src/data/games.mjs`. A game that should only be there goes in `late`, in the same file |
-| Change the address | Edit `site` and `base` in `astro.config.mjs` |
+| Change the address | Edit `owner` in `src/data/publishing.mjs` and `base` in `astro.config.mjs` |
 
 `npm run build` writes the finished site to `dist/`. It's plain files, so any web host will do.
 
@@ -79,4 +79,4 @@ Every push to `main` builds the site and publishes it to GitHub Pages.
 
 ## Credits and license
 
-Made with [Playroom](https://github.com/dills122/playroom), Tailwind CSS 4 and Astro. The [MIT license](LICENSE) covers this site's code. The pictures come from the games and stay under each game's own terms. The fonts, Fredoka and Nunito, are under the SIL Open Font License, and the scoreboard library, [Scorecade](https://github.com/dills122/scorecade), is under the MIT license. [Their licenses](public/licenses/) ship with the site.
+Made with [Playroom](https://github.com/dills122/playroom), Tailwind CSS 4 and Astro. The [MIT license](LICENSE) covers this site's code. The pictures come from the games and stay under each game's own terms. The fonts, Fredoka and Nunito, are under the SIL Open Font License, and the scoreboard library, [Scorecade](https://github.com/Baby-Grand-Amusements/scorecade), is under the MIT license. [Their licenses](public/licenses/) ship with the site.

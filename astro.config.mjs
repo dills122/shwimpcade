@@ -1,9 +1,10 @@
 import { defineConfig } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
 
-// To move the site, change `site` and `base`. Everything else follows them.
+import { site } from './src/data/publishing.mjs'
+
 export default defineConfig({
-  site: 'https://dills122.github.io',
+  site,
   base: '/shwimpcade',
   trailingSlash: 'always',
   devToolbar: { enabled: false },

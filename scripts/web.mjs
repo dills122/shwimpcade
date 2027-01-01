@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { owner } from '../src/data/publishing.mjs'
 
 /** Fetch something, giving a slow or busy site three chances. Answers null if it never answers at all. */
 export async function get(url, options) {
@@ -11,7 +12,7 @@ export async function get(url, options) {
 }
 
 /** Where a game keeps one of its files. */
-export const rawFile = (repo, file) => `https://raw.githubusercontent.com/dills122/${repo}/HEAD/${file}`
+export const rawFile = (repo, file) => `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`
 
 /** A short fingerprint, to tell whether a picture has changed. */
 export const fingerprint = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16)

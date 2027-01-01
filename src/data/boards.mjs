@@ -1,10 +1,10 @@
 // The games that keep high scores, in the order the arcade shows them. The first six are on the front page.
 //
-// Each list of boards is copied from boards/ in https://github.com/dills122/shwimp-scores. Only the names may differ.
+// Each list of boards is copied from boards/ in https://github.com/Baby-Grand-Amusements/shwimp-scores. Only the names may differ.
 // `npm run check` says so when the two don't match any more.
 //
 // game      the game's id on the score service, if the arcade calls it something else
-// boards    as Scorecade takes them: https://github.com/dills122/scorecade/blob/main/docs/reference.md#boards
+// boards    as Scorecade takes them: https://github.com/Baby-Grand-Amusements/scorecade/blob/main/docs/reference.md#boards
 
 export const service = 'https://scores.shwimp.dev'
 

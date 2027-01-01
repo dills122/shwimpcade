@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { everyGame, jams, notGames, withScores } from '../src/data/games.mjs'
 import { service } from '../src/data/boards.mjs'
+import { owner, site } from '../src/data/publishing.mjs'
 import { get, rawFile, fingerprint } from './web.mjs'
 
 const all = [...everyGame, ...jams]
@@ -25,7 +26,7 @@ async function newGames() {
   const headers = process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {}
   const repos = []
   for (let page = 1, more = true; more; page++) {
-    const res = await get(`https://api.github.com/users/dills122/repos?per_page=100&page=${page}`, { headers })
+    const res = await get(`https://api.github.com/orgs/${owner}/repos?type=public&per_page=100&page=${page}`, { headers })
     if (!res?.ok) throw new Error(`GitHub wouldn't list the repositories: ${res?.status ?? 'no answer'}`)
     const some = await res.json()
     repos.push(...some)
@@ -33,7 +34,7 @@ async function newGames() {
   }
   return repos
     .filter((repo) => repo.has_pages && !repo.private && !repo.fork && !repo.archived && !known.has(repo.name))
-    .map((repo) => `[${repo.name}](https://dills122.github.io/${repo.name}/), made on ${repo.created_at.slice(0, 10)}`)
+    .map((repo) => `[${repo.name}](${site}/${repo.name}/), made on ${repo.created_at.slice(0, 10)}`)
 }
 
 const brokenLinks = () => each([...new Set(all.map((item) => item.url))], async (url) => {
