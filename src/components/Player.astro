@@ -37,6 +37,13 @@ const phones = { sideways: 'Turn your phone sideways for this one.', no: 'Made f
     const player = document.getElementById('player'), screen = document.getElementById('screen')
     const play = document.getElementById('play'), full = document.getElementById('full')
     const roomy = matchMedia('(min-width: 46rem) and (min-height: 30rem)')
+    // Standalone games don't use the arcade's page transitions. Skip only the
+    // handoff to the game. Skipping rejects the transition's ready promise.
+    window.addEventListener('pageswap', (event) => {
+      if (!event.viewTransition || event.activation?.entry?.url !== play.href) return
+      event.viewTransition.ready.catch(() => {})
+      event.viewTransition.skipTransition()
+    })
     if (!document.fullscreenEnabled) full.hidden = true
     let frame
 
